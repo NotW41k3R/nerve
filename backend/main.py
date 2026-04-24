@@ -21,8 +21,10 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.graph import SupplyChainGraph
+from backend.graph.cascade_model import calculate_cascade_debt
 from backend.feeds.weather import WeatherFeed
 from backend.ml.anomaly import AnomalyDetector, DisruptionAlert
+from backend.ml.risk_horizon import generate_risk_horizon
 
 # ── logging ───────────────────────────────────────────────────────
 logging.basicConfig(
@@ -78,6 +80,8 @@ def build_payload(alerts: list[DisruptionAlert]) -> str:
         "alerts_count": len(alerts),
         "alerts": [alert_to_dict(a) for a in alerts],
         "weather": weather_summary,
+        "cascade_debt": calculate_cascade_debt(scg),
+        "risk_horizon": generate_risk_horizon(alerts),
         "network": {
             "nodes": scg.graph.number_of_nodes(),
             "edges": scg.graph.number_of_edges(),

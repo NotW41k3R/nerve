@@ -911,3 +911,168 @@ body {
   background: var(--severity-critical);
   box-shadow: 0 0 8px var(--severity-critical);
 }
+
+/* ── Analytics Left Sidebar ─────────────────────────────────── */
+.analytics-sidebar {
+  position: absolute;
+  top: 76px; /* below top bar */
+  left: 16px;
+  width: 320px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  pointer-events: none; /* Let clicks pass through gaps */
+}
+
+.analytics-sidebar > * {
+  pointer-events: auto; /* Re-enable clicks for children */
+}
+
+/* ── Cascade Debt Panel ─────────────────────────────────────── */
+.cascade-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-lg);
+  animation: slide-in 0.4s ease-out;
+}
+
+.cascade-header {
+  margin-bottom: 12px;
+}
+
+.cascade-header h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cascade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cascade-item {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  gap: 12px;
+}
+
+.cascade-rank {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  width: 20px;
+}
+
+.cascade-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cascade-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.c-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.c-id {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.cascade-metrics {
+  display: flex;
+  gap: 12px;
+  font-size: 10px;
+}
+
+.metric-label {
+  color: var(--text-muted);
+}
+
+.metric-val {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.metric-val.critical {
+  color: var(--severity-critical);
+}
+
+.cascade-score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--severity-high-bg);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-width: 48px;
+}
+
+.score-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--severity-high);
+}
+
+.score-label {
+  font-size: 8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+/* ── Risk Horizon Panel ─────────────────────────────────────── */
+.risk-horizon-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-lg);
+  animation: slide-in 0.5s ease-out;
+}
+
+.risk-header {
+  margin-bottom: 12px;
+}
+
+.risk-header h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.risk-chart-container {
+  width: 100%;
+  margin-top: 8px;
+}

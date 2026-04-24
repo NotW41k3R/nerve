@@ -8,6 +8,8 @@ import useWebSocket from './hooks/useWebSocket';
 import MapView from './components/MapView';
 import AlertPanel from './components/AlertPanel';
 import ShipmentSearch from './components/ShipmentSearch';
+import CascadeDebt from './components/CascadeDebt';
+import RiskHorizon from './components/RiskHorizon';
 
 export default function App() {
   const { connected, data } = useWebSocket();
@@ -61,6 +63,12 @@ export default function App() {
           <div className="stat-chip">
             Shipments <span className="stat-value">{network.shipments}</span>
           </div>
+        </div>
+
+        {/* Analytics Left Sidebar */}
+        <div className="analytics-sidebar">
+          <CascadeDebt debtData={data?.cascade_debt || []} />
+          <RiskHorizon riskData={data?.risk_horizon || []} />
         </div>
 
         {/* WS Connection */}
