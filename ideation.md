@@ -204,6 +204,7 @@ The system demonstrates a shift from reactive logistics to proactive and adaptiv
 
 This project illustrates how intelligent monitoring and decision-making can transform supply chain operations. Even when demonstrated with a single shipment, the system architecture and logic are scalable to larger, real-world logistics networks.
 
+File Structure
 
 nerve/
 │
@@ -264,3 +265,21 @@ nerve/
             └── AgentLog.jsx      Live feed showing what each agent is doing
                                   in real time — "Scout detected anomaly at
                                   Port of Mumbai..." etc.
+
+Stack
+
+Frontend — React + Node.js (your comfort zone)
+React.js · Leaflet.js (free map) · Recharts (free charts) · WebSocket client for live updates · Vite (fast build tool)
+
+Backend — FastAPI (Python)
+FastAPI · WebSockets (real-time push to frontend) · NetworkX (supply chain graph) · scikit-learn (anomaly detection) · APScheduler (runs data fetch every 60s)
+
+AI Agents — LangGraph + Groq (free LLM)
+LangGraph (agent orchestration) · Groq API — free tier, no credit card, 14,400 req/day on Llama 3.3 · 4 agents: Scout, Mapper, Optimizer, Communicator
+
+Data sources — all verified free, no credit card
+Open-Meteo (weather, zero registration needed) · NewsAPI free tier (100 req/day) · GDELT Project (free global news events) · MarineTraffic mock / AIS public stream · Simulated IoT shipment data (Python script)
+
+Database — SQLite + Redis (local, zero cost)
+SQLite for shipment/route data (no server needed, file-based) · In-memory Python dict for graph state · No cloud DB needed for hackathon
+Runs entirely on your laptop 

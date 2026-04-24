@@ -25,6 +25,7 @@ from backend.graph.cascade_model import calculate_cascade_debt
 from backend.feeds.weather import WeatherFeed
 from backend.ml.anomaly import AnomalyDetector, DisruptionAlert
 from backend.ml.risk_horizon import generate_risk_horizon
+from backend.agents.orchestrator import AgentOrchestrator
 
 # ── logging ───────────────────────────────────────────────────────
 logging.basicConfig(
@@ -43,6 +44,7 @@ PORT = 8000
 scg = SupplyChainGraph()
 weather_feed = WeatherFeed(dict(scg.graph.nodes(data=True)))
 detector = AnomalyDetector()
+agent_orchestrator = AgentOrchestrator()
 
 # connected WebSocket clients
 clients: set[WebSocket] = set()
@@ -57,8 +59,10 @@ def alert_to_dict(alert: DisruptionAlert) -> dict[str, Any]:
     return d
 
 
-def build_payload(alerts: list[DisruptionAlert]) -> str:
+def build_payload(alerts: list[DisruptionAlert], agent_logs: list = None) -> str:
     """Build the JSON payload that gets pushed over WebSocket."""
+    if agent_logs is None:
+        agent_logs = []
     weather_summary = []
     for nw in weather_feed.results.values():
         if nw.fetched:
@@ -82,6 +86,7 @@ def build_payload(alerts: list[DisruptionAlert]) -> str:
         "weather": weather_summary,
         "cascade_debt": calculate_cascade_debt(scg),
         "risk_horizon": generate_risk_horizon(alerts),
+        "agent_logs": agent_logs,
         "network": {
             "nodes": scg.graph.number_of_nodes(),
             "edges": scg.graph.number_of_edges(),
@@ -119,6 +124,9 @@ async def scan_loop() -> None:
             await loop.run_in_executor(None, weather_feed.fetch_all, 0.15)
 
             alerts = detector.evaluate(weather_feed.results)
+            
+            # Run agents
+            agent_logs, _ = agent_orchestrator.process_anomalies(alerts, scg)
 
             # terminal logging
             if alerts:
@@ -136,10 +144,14 @@ async def scan_loop() -> None:
                     )
             else:
                 log.info("Scan complete — no disruptions")
+                
+            if agent_logs:
+                for alog in agent_logs:
+                    log.info("  [%s API] %s", alog["agent"].upper(), alog["action"])
 
             # push to browsers
             if clients:
-                msg = build_payload(alerts)
+                msg = build_payload(alerts, agent_logs)
                 await broadcast(msg)
                 log.info("Pushed to %d client(s)", len(clients))
             else:

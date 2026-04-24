@@ -142,3 +142,70 @@ The terminal will output the local URL for the dashboard, typically:
 ### 3. View the Dashboard
 
 Open your web browser and navigate to `http://localhost:5173/`. You should see the dark-themed map loading the nodes and routes. Within 10 seconds, the first WebSocket push will occur, and if any weather anomalies are detected based on the live Open-Meteo data, they will appear in the right-hand Disruption Alerts panel.
+
+## 🛰️ System Flow
+The engine operates on a continuous 10-second loop:
+1. **Gather**: The system fetches live weather data for every geographic coordinate of the 20 nodes in the network.
+2. **Analyze**: The raw data is passed through anomaly detection and risk modeling scripts to identify immediate and future threats.
+3. **Execute (Agents)**: A sequential multi-agent pipeline (Scout -> Mapper -> Optimizer -> Communicator) evaluates every shipment. If a threat is critical, the system mathematically calculates a priority-weighted alternative route.
+4. **Stream**: The updated network state, disruption alerts, and agent logic are pushed via WebSockets to a React-based dashboard for instant visibility.
+
+---
+
+## 🏗️ Sectors of Operation
+
+### 1. Information Gathering
+The system builds a digital twin of the supply chain using graph theory and live external feeds.
+* **Network Topology**: A directed graph representing hubs, ports, and warehouses.
+* **External Feeds**: Real-time environmental tracking via open APIs.
+
+### 2. Processing & Analytics
+Transforming raw metrics into logistical insights.
+* **Disruption Detection**: Threshold-based evaluation of wind, rain, and temperature.
+* **Fragility Modeling**: Calculating "Cascade Debt" to identify which nodes would cause the biggest network failure if disrupted.
+* **Forecasting**: Risk probability curves projected over a 72-hour horizon.
+
+### 3. Agent-Led Optimization
+Instead of just alerting humans, the system uses "Logistics Agents" to solve problems.
+* **Dynamic Weighting**: Routing is not static. Costs are calculated per shipment based on priority (e.g., Critical shipments prioritize **Time**, while Low priority shipments prioritize **Expense**).
+* **Pathfinding**: Using Dijkstra and Yen’s K-Shortest Path algorithms to circumvent blocked routes.
+
+### 4. Live Distribution
+FastAPI serves as the orchestration hub, maintaining a low-latency pipe to the browser to ensure the map and terminal logs feel alive.
+
+---
+
+## 📂 Backend File Breakdown
+
+### Root Modules
+* **`main.py`**: The entry point. Manages the FastAPI server, WebSocket connections, and the background `scan_loop` that triggers the entire engine.
+* **`mock_data.json`**: The ground truth file. Contains the initial 20 nodes, 30 routes, and 50 shipments.
+
+### `agents/` (The Logic Core)
+* **`orchestrator.py`**: The "Brain". Coordinates the hand-off between all other agents.
+* **`scout.py`**: Monitors alerts and filters out noise, escalating only severe threats.
+* **`mapper.py`**: Performs geometric path-collision detection. It finds every shipment whose future route intersects with a disrupted node.
+* **`optimizer.py`**: The mathematician. Implements the **Dynamic Cost Function** to find the 3 best workaround routes.
+* **`communicator.py`**: Translates internal IDs and path arrays into human-readable success messages.
+
+### `feeds/` (Data Ingestion)
+* **`weather.py`**: Interfaces with the **Open-Meteo API**. Fetches wind speed, gusts, precipitation, and temperature without requiring an API key.
+
+### `graph/` (Network Modeling)
+* **`supply_graph.py`**: Uses **NetworkX** to load `mock_data.json` into a computational graph where nodes carry capacity and status attributes.
+* **`cascade_model.py`**: Calculates the **R0 Contagion Score** (Cascade Debt) using betweenness centrality and load utilization.
+
+### `ml/` (Predictive Models)
+* **`anomaly.py`**: Defines the severity thresholds for what constitutes a "disruption" across different environmental factors.
+* **`risk_horizon.py`**: Generates a 6h/24h/72h probability forecast for network-wide failure.
+
+---
+
+## 📝 Remaining Implementation (Roadmap)
+Based on the project's [ideation.md](ideation.md), the following features are planned for future versions:
+
+- [ ] **News Ingestion (`feeds/news.py`)**: Integration with GDELT or NewsAPI to detect social/political disruptions (strikes, protests).
+- [ ] **Dynamic Movement (`feeds/mock_ships.py`)**: Logic to automatically advance ship positions along their planned routes over time.
+- [ ] **Advanced ML**: Transitioning the threshold-based `anomaly.py` to a trained **Isolation Forest** model for statistical outlier detection.
+- [ ] **LLM Integration**: Replacing standard Python agent logic with **LangGraph + Groq (Llama 3.3)** for natural language reasoning and more complex decision-making.
+- [ ] **Persistence**: Moving from in-memory JSON to a **SQLite + Redis** stack for long-term data storage and state management.

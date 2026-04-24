@@ -10,6 +10,7 @@ import AlertPanel from './components/AlertPanel';
 import ShipmentSearch from './components/ShipmentSearch';
 import CascadeDebt from './components/CascadeDebt';
 import RiskHorizon from './components/RiskHorizon';
+import AgentLog from './components/AgentLog';
 
 export default function App() {
   const { connected, data } = useWebSocket();
@@ -70,6 +71,9 @@ export default function App() {
           <CascadeDebt debtData={data?.cascade_debt || []} />
           <RiskHorizon riskData={data?.risk_horizon || []} />
         </div>
+
+        {/* Agent Terminal Bottom */}
+        <AgentLog logs={data?.agent_logs || []} />
 
         {/* WS Connection */}
         <div className={`connection-status ${connected ? 'connected' : 'disconnected'}`}>
