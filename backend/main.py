@@ -216,6 +216,17 @@ async def get_shipments():
     return {"shipments": scg.shipments}
 
 
+@app.get("/api/shipments/{shipment_id}")
+async def get_shipment(shipment_id: str):
+    """Return details for a specific shipment by ID."""
+    for s in scg.shipments:
+        if s["id"] == shipment_id:
+            return s
+    
+    from fastapi import HTTPException
+    raise HTTPException(status_code=404, detail="Shipment not found")
+
+
 @app.get("/api/alerts")
 async def get_alerts():
     """Return the latest cached alerts (from the last scan cycle)."""
