@@ -1,122 +1,83 @@
 # Nerve: Smart Supply Chain Monitor
 
-This system provides real-time monitoring and disruption detection for a simulated supply chain network. It uses a graph-based representation of the network, fetches live weather data, detects anomalies that could lead to delays, and streams these alerts to a frontend dashboard via WebSockets.
-
-## Backend Architecture
-
-The backend is built with FastAPI and is structured into several key modules.
-
-### `/backend/mock_data.json`
-
-This file serves as the foundation of the simulation, containing the configuration for the entire supply chain network.
-
-*   **`nodes` (20 items):** Represents physical locations like factories, ports, warehouses, and distribution centers. Each node has attributes such as:
-    *   `id`, `name`, `type` (e.g., "port", "factory")
-    *   `location` (latitude and longitude)
-    *   `capacity`, `processing_time_hrs`, `current_load`
-    *   `status` (e.g., "operational", "congested")
-    *   `risk_level`
-*   **`routes` (30 items):** Defines the connections between nodes.
-    *   `id`, `from_node`, `to_node`
-    *   `transport_mode` (truck, sea, rail, air)
-    *   `distance_km`, `base_transit_time_hrs`, `cost_per_unit`
-    *   `risk_factor`, `status`
-*   **`shipments` (50 items):** Simulates cargo moving through the network.
-    *   `id`, `origin`, `destination`, `current_node`
-    *   `status` (in_transit, delayed, delivered, processing)
-    *   `cargo_type`, `priority`
-    *   `route_taken` (path traveled so far)
-    *   `planned_route`
-    *   `disruptions` (array of any current delays)
-
-### `/backend/graph/supply_graph.py`
-
-This module is responsible for loading the data from `mock_data.json` and representing it as a computational graph.
-
-*   **`SupplyChainGraph` Class:**
-    *   Uses the `networkx` library to build a `DiGraph` (Directed Graph).
-    *   `_load()`: Reads the JSON file.
-    *   `_add_nodes()`: Iterates through the JSON nodes, adding them to the NetworkX graph along with all their attributes (capacity, status, location, etc.).
-    *   `_add_edges()`: Iterates through the routes, adding them as directed edges between nodes, storing attributes like distance, time, and transport mode.
-    *   Provides utility functions like `summary()` and `print_summary()` to output a structured text report of the network's current state (node types, route modes, shipment statuses).
-
-### `/backend/feeds/weather.py`
-
-This module interacts with an external API to bring real-world conditions into the simulation.
-
-*   **`NodeWeather` Dataclass:** A structure to hold weather data for a single location (temp, humidity, rain, wind, weather code, etc.).
-*   **`WeatherFeed` Class:**
-    *   Takes the list of nodes from the graph.
-    *   `fetch_all()`: Iterates through every node. For each node, it uses its latitude and longitude to make a GET request to the free **Open-Meteo API** (`api.open-meteo.com/v1/forecast`).
-    *   It extracts current conditions: `temperature_2m`, `relative_humidity_2m`, `precipitation`, `weather_code`, `wind_speed_10m`, and `wind_gusts_10m`.
-    *   To respect API rate limits, it includes a small `time.sleep` delay between requests.
-    *   Includes a helper to convert WMO numeric weather codes into human-readable strings (e.g., 95 -> "Thunderstorm").
-
-### `/backend/ml/anomaly.py`
-
-This is the core logic for detecting potential disruptions based on the fetched weather data.
-
-*   **`DisruptionAlert` Dataclass:** Represents a generated warning (node, severity, list of reasons, and the weather data that triggered it, plus an estimated delay impact).
-*   **`THRESHOLDS` Dictionary:** Defines the numerical boundaries for what constitutes a risk. For example, wind speeds are categorized into medium (>=40km/h), high (>=60km/h), and critical (>=80km/h). Each tier adds a specific estimated delay in hours. It defines thresholds for wind speed, wind gusts, precipitation, extreme heat, extreme cold, and severe weather codes.
-*   **`AnomalyDetector` Class:**
-    *   `evaluate(weather_data)`: Takes the dictionary of `NodeWeather` objects.
-    *   Iterates through each node's weather.
-    *   It checks every metric (wind, rain, temp) against the predefined `THRESHOLDS`. If a threshold is crossed, it determines the severity (Medium, High, Critical) and calculates an estimated delay penalty.
-    *   If any metric exceeds safe limits for a node, a `DisruptionAlert` is created.
-    *   Alerts are returned sorted by severity (Critical first).
-
-### `/backend/main.py`
-
-This is the FastAPI application that orchestrates the backend and serves data to the frontend.
-
-*   **Initialization:** It instantiates the `SupplyChainGraph`, the `WeatherFeed` (passing it the graph nodes), and the `AnomalyDetector`.
-*   **Background Task (`scan_loop`)**:
-    *   Runs continuously while the server is alive.
-    *   Every `SCAN_INTERVAL_SECONDS` (set to 10):
-        1.  Calls `weather_feed.fetch_all()` to get the latest conditions (run in a separate thread to avoid blocking the async event loop).
-        2.  Calls `detector.evaluate()` to check for anomalies.
-        3.  Logs any generated alerts to the console.
-        4.  Builds a comprehensive JSON payload containing the alerts, current weather summary for all nodes, and basic network stats.
-        5.  Calls `broadcast()` to push this JSON payload to all currently connected WebSocket clients.
-*   **WebSocket Endpoint (`/ws`)**:
-    *   Accepts incoming WebSocket connections from the frontend dashboard.
-    *   Maintains a set of active `clients`.
-    *   Sends an immediate initial payload upon connection.
-*   **REST Endpoints**: 
-    *   `/api/network`, `/api/shipments`, `/api/alerts`: Provide basic system state for frontend initialization.
-    *   `/api/shipments/{shipment_id}`: Returns exact transit history, current node, priority, and disruption details for a specific queried shipment.
-
-## Frontend Dashboard
-
-The frontend is a Vite + React application providing a rich, dark-themed interactive map interface to visualize the supply chain network.
-
-### Visualizing the Data
-
-*   **Interactive Carto Map (`MapView.jsx`)**: Uses `react-leaflet` to plot factories, ports, warehouses, hubs, and routes geographically. Features custom styling where disrupted nodes throb in red and alert popup panels offer real-time conditions.
-*   **Live Disruption Stream (`AlertPanel.jsx`)**: A right-hand sidebar receiving WebSocket updates. It dynamically injects animated alert cards whenever weather conditions breach safety thresholds at any node.
-*   **Shipment Search Engine (`ShipmentSearch.jsx`)**: Enables operators to track cargo in real-time. Typing an ID (like `S005`) calls the backend API and reveals:
-    *   **Map Highlighting**: The specific route for that shipment is projected onto the globe. The journey completed so far renders as a thick green polyline, while the future intended path displays as a dashed blue line.
-    *   **Route Progression Graph**: The sidebar replaces the alert list with a detailed, horizontally scrolling line graph. It maps out each transition node from Origin to Destination showing the exact live position (`Current`), visualizing exactly how far the cargo has traversed and where it's going next.
+This system provides a real-time, digital twin of a global supply chain network. It tracks shipments across 24 global nodes (ports, factories, warehouses), dynamically fetches real-world weather data, automatically detects anomalies that could lead to delays, and uses an intelligent Multi-Agent system to autonomously calculate alternative routes—all streaming live to a frontend dashboard.
 
 ---
 
-## Getting the Server Up and Running
+## 🌟 System Capabilities & Working Features
 
-The project requires Node.js/npm for the frontend and Python for the backend.
+At a high level, the system operates as a fully functional end-to-end loop:
+
+1. **Continuous Simulation Loop:** The backend fetches weather conditions across all global nodes every 10 seconds.
+2. **Disruptions & Anomaly Detection:** The system parses weather data against safety thresholds. You can also manually inject extreme weather (like 150km/h winds) via the frontend **Disruption Generator**, which the backend successfully flags as a Critical Anomaly.
+3. **Multi-Agent Resolution:** When an anomaly is flagged, the Multi-Agent Orchestrator automatically kicks in. It:
+   - **Scouts** the disruption to verify severity.
+   - **Maps** impacted shipments heading toward the disrupted node.
+   - **Optimizes** alternative routes using an advanced cost function considering distance, risk scores, and cascade debt.
+   - **Communicates** and executes the reroutes—all streaming live to the **Agent Log Terminal** at the bottom of the map.
+4. **Data Visualization:** The React/Leaflet dashboard successfully renders the network structure, displays dynamic "Health" and "Cascade Debt" analytics, and allows you to search for specific shipments (e.g., "S001") to track their exact path on the globe.
+
+---
+
+## 👥 Team Workflows Breakdown & File Directory
+
+To make collaboration smooth and avoid Git conflicts, the project is divided into four distinct modules. Here is what each workflow entails, including exactly which files you own:
+
+### 1. Frontend Development (UI/UX & Visualization)
+* **Your Role:** Building the "God's Eye View" of the supply chain. You are responsible for making sure the live WebSocket data (alerts, network health, agent logs) is displayed beautifully and responsively.
+* **Your Files:**
+  * `frontend/src/App.jsx`: The core layout wrapper. Hooks into the WebSocket feed to catch live data.
+  * `frontend/src/index.css`: The master stylesheet controlling the dark-theme aesthetics and dynamic layouts.
+  * `frontend/src/components/MapView.jsx`: The interactive Leaflet map that draws the nodes, paths, and shipment trajectories.
+  * `frontend/src/components/AlertPanel.jsx`: The dynamic right-hand list rendering the weather and disruption alerts.
+  * `frontend/src/components/DisruptionGenerator.jsx`: The control panel overlay allowing users to inject custom weather extremes.
+  * `frontend/src/components/AgentLog.jsx`: The scrolling "Agent Control Logic" terminal at the bottom of the screen.
+  * `frontend/src/components/ShipmentSearch.jsx`: The UI for looking up specific cargo IDs to plot their exact route.
+  * `frontend/src/components/CascadeDebt.jsx` & `RiskHorizon.jsx`: Specialized analytics widgets for the sidebar.
+
+### 2. Backend Architecture & Real-Time Communication
+* **Your Role:** Orchestrating the data pipe. You maintain the core simulation loop that ticks every 10 seconds. You handle incoming WebSocket connections, ensuring that the payload is broadcasted securely and without lag to the frontend.
+* **Your Files:**
+  * `backend/main.py`: The single most important file for the server. It instantiates the FastAPI app, manages the `scan_loop()` background task, hosts the `/ws` WebSocket endpoint, and exposes the REST APIs (`/api/network`, `/api/shipments`, `/api/disruption/simulate`).
+
+### 3. Data Engineering & Graph Modeling
+* **Your Role:** Managing the physical reality of the supply chain. You maintain the underlying mathematical graph structure of the 24 nodes and 44 routes, and you manage the external simulator that fetches the weather.
+* **Your Files:**
+  * `backend/mock_data.json`: The ground-truth configuration file holding all nodes, transit routes, and active shipments.
+  * `backend/graph/supply_graph.py`: Reads the JSON and parses it into a `NetworkX` directed graph object, holding logic for node capacities and transit calculations.
+  * `backend/graph/cascade_model.py`: Calculates network fragility (Cascade Debt) determining how delays will ripple through the network.
+  * `backend/feeds/weather.py`: The data ingestion simulator that acts as a proxy for the Open-Meteo API to mock live environmental conditions.
+
+### 4. AI/ML & Multi-Agent Orchestration
+* **Your Role:** Building the intelligence of the platform. You define what constitutes an anomaly and maintain the 4 specialized Agents that work together to automatically resolve supply chain disruptions.
+* **Your Files:**
+  * `backend/ml/anomaly.py`: Evaluates the weather thresholds (e.g., classifying wind > 60km/h as a High severity disruption) and creates `DisruptionAlert` objects.
+  * `backend/ml/risk_horizon.py`: Projects statistical likelihoods of future network failure over 6h/24h/72h windows.
+  * `backend/agents/orchestrator.py`: The central nervous system for the agents. Coordinates passing data from Scout -> Mapper -> Optimizer -> Communicator.
+  * `backend/agents/scout.py`: The **Scout Agent** filters raw anomaly alerts to determine which ones actually require action.
+  * `backend/agents/mapper.py`: The **Mapper Agent** scans the graph to find all active shipments whose paths intersect with the disrupted nodes.
+  * `backend/agents/optimizer.py`: The **Optimizer Agent** runs Dijkstra-like cost functions to mathematically find the best alternative routes around the disruption.
+  * `backend/agents/communicator.py`: The **Communicator Agent** translates internal routing data into human-readable logs and updates the shipments' planned paths in system memory.
+
+---
+
+## 🚀 Getting the Server Up and Running
+
+The project requires **Node.js/npm** for the frontend and **Python 3** for the backend.
 
 ### 1. Start the Backend (FastAPI)
 
 Open a terminal in the project root directory (`supply-chain-google-solution`).
-It is assumed your Python virtual environment (`venv`) is correctly set up with the required dependencies (`fastapi`, `uvicorn[standard]`, `networkx`, `requests`).
+Make sure your Python virtual environment (`venv`) is activated and dependencies (`fastapi`, `uvicorn`, `networkx`, `requests`) are installed.
 
 Run the backend server:
 
 ```powershell
 .\venv\Scripts\python.exe -m backend.main
 ```
-*(If on Linux/Mac, the command would typically be `python -m backend.main` or `source venv/bin/activate && python -m backend.main`)*
+*(If on Linux/Mac: `source venv/bin/activate && python -m backend.main`)*
 
-You should see logs indicating the server is running on `http://0.0.0.0:8000` and the background scanner has started.
+You will see logs indicating the server is running on `http://0.0.0.0:8000` and the 10-second background scanner has started.
 
 ### 2. Start the Frontend (Vite + React)
 
@@ -126,7 +87,7 @@ Open a **separate** terminal and navigate to the frontend directory:
 cd frontend
 ```
 
-Ensure frontend dependencies are installed (if not done already):
+Install dependencies (if it's your first time):
 ```powershell
 npm install
 ```
@@ -136,76 +97,26 @@ Start the Vite development server:
 npm run dev
 ```
 
-The terminal will output the local URL for the dashboard, typically:
-`http://localhost:5173/`
-
 ### 3. View the Dashboard
 
-Open your web browser and navigate to `http://localhost:5173/`. You should see the dark-themed map loading the nodes and routes. Within 10 seconds, the first WebSocket push will occur, and if any weather anomalies are detected based on the live Open-Meteo data, they will appear in the right-hand Disruption Alerts panel.
+Open your web browser and navigate to `http://localhost:5173/`. 
+You should see the dark-themed map loading the nodes and routes. Within 10 seconds, the first WebSocket push will occur, agent logs will begin reporting, and any detected weather anomalies will appear in the right-hand Disruption Alerts panel.
 
-## 🛰️ System Flow
-The engine operates on a continuous 10-second loop:
-1. **Gather**: The system fetches live weather data for every geographic coordinate of the 20 nodes in the network.
-2. **Analyze**: The raw data is passed through anomaly detection and risk modeling scripts to identify immediate and future threats.
-3. **Execute (Agents)**: A sequential multi-agent pipeline (Scout -> Mapper -> Optimizer -> Communicator) evaluates every shipment. If a threat is critical, the system mathematically calculates a priority-weighted alternative route.
-4. **Stream**: The updated network state, disruption alerts, and agent logic are pushed via WebSockets to a React-based dashboard for instant visibility.
+## System Capabilities & Working Features
 
----
+At a high level, the current system is a fully functional end-to-end loop!
 
-## 🏗️ Sectors of Operation
-
-### 1. Information Gathering
-The system builds a digital twin of the supply chain using graph theory and live external feeds.
-* **Network Topology**: A directed graph representing hubs, ports, and warehouses.
-* **External Feeds**: Real-time environmental tracking via open APIs.
-
-### 2. Processing & Analytics
-Transforming raw metrics into logistical insights.
-* **Disruption Detection**: Threshold-based evaluation of wind, rain, and temperature.
-* **Fragility Modeling**: Calculating "Cascade Debt" to identify which nodes would cause the biggest network failure if disrupted.
-* **Forecasting**: Risk probability curves projected over a 72-hour horizon.
-
-### 3. Agent-Led Optimization
-Instead of just alerting humans, the system uses "Logistics Agents" to solve problems.
-* **Dynamic Weighting**: Routing is not static. Costs are calculated per shipment based on priority (e.g., Critical shipments prioritize **Time**, while Low priority shipments prioritize **Expense**).
-* **Pathfinding**: Using Dijkstra and Yen’s K-Shortest Path algorithms to circumvent blocked routes.
-
-### 4. Live Distribution
-FastAPI serves as the orchestration hub, maintaining a low-latency pipe to the browser to ensure the map and terminal logs feel alive.
+1. **Simulation:** The backend continuously simulates weather conditions across 24 global nodes every 10 seconds.
+2. **Disruptions:** You can manually inject extreme weather via the frontend UI, which the backend successfully flags as Anomalies.
+3. **Multi-Agent Resolution:** When an anomaly is flagged, the Multi-Agent Orchestrator automatically kicks in. It scouts the disruption, maps impacted shipments, optimizes alternative routes, and communicates the reroutes—all of which streams live to your frontend Agent Log Terminal!
+4. **Data Visualization:** The map and dashboard successfully render the network structure, calculate real-time analytical metrics like "Cascade Debt", and display tracking data for specific shipments.
 
 ---
 
-## 📂 Backend File Breakdown
+## Current Limitations & Missing Features
 
-### Root Modules
-* **`main.py`**: The entry point. Manages the FastAPI server, WebSocket connections, and the background `scan_loop` that triggers the entire engine.
-* **`mock_data.json`**: The ground truth file. Contains the initial 20 nodes, 30 routes, and 50 shipments.
+1. **No Visual Feedback on Route Changes:** The frontend currently does not visually update the map paths when the backend agents decide to reroute shipments. The map only shows the original routes defined in `mock_data.json`.
+2. **Disruption Generator Not Linked to Simulation:** The manual "Simulate Extreme Weather" button in the top-right is currently disconnected. While it triggers an alert in the backend, the system does not yet link this manual action to the ongoing weather simulation or the agents' response loop.
+3. **Static Shipment Paths:** The "Find Shipment" feature displays the planned path for a shipment, but this path does not visually update or animate along the map based on the agents' rerouting logic.
+4. **No Real-time Shipments on Map:** The map currently displays the static network infrastructure. There are no moving icons or visual indicators for the shipments currently in transit between nodes.
 
-### `agents/` (The Logic Core)
-* **`orchestrator.py`**: The "Brain". Coordinates the hand-off between all other agents.
-* **`scout.py`**: Monitors alerts and filters out noise, escalating only severe threats.
-* **`mapper.py`**: Performs geometric path-collision detection. It finds every shipment whose future route intersects with a disrupted node.
-* **`optimizer.py`**: The mathematician. Implements the **Dynamic Cost Function** to find the 3 best workaround routes.
-* **`communicator.py`**: Translates internal IDs and path arrays into human-readable success messages.
-
-### `feeds/` (Data Ingestion)
-* **`weather.py`**: Interfaces with the **Open-Meteo API**. Fetches wind speed, gusts, precipitation, and temperature without requiring an API key.
-
-### `graph/` (Network Modeling)
-* **`supply_graph.py`**: Uses **NetworkX** to load `mock_data.json` into a computational graph where nodes carry capacity and status attributes.
-* **`cascade_model.py`**: Calculates the **R0 Contagion Score** (Cascade Debt) using betweenness centrality and load utilization.
-
-### `ml/` (Predictive Models)
-* **`anomaly.py`**: Defines the severity thresholds for what constitutes a "disruption" across different environmental factors.
-* **`risk_horizon.py`**: Generates a 6h/24h/72h probability forecast for network-wide failure.
-
----
-
-## 📝 Remaining Implementation (Roadmap)
-Based on the project's [ideation.md](ideation.md), the following features are planned for future versions:
-
-- [ ] **News Ingestion (`feeds/news.py`)**: Integration with GDELT or NewsAPI to detect social/political disruptions (strikes, protests).
-- [ ] **Dynamic Movement (`feeds/mock_ships.py`)**: Logic to automatically advance ship positions along their planned routes over time.
-- [ ] **Advanced ML**: Transitioning the threshold-based `anomaly.py` to a trained **Isolation Forest** model for statistical outlier detection.
-- [ ] **LLM Integration**: Replacing standard Python agent logic with **LangGraph + Groq (Llama 3.3)** for natural language reasoning and more complex decision-making.
-- [ ] **Persistence**: Moving from in-memory JSON to a **SQLite + Redis** stack for long-term data storage and state management.
