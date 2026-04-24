@@ -1,63 +1,77 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 
 export default function AgentLog({ logs = [] }) {
   const logContainerRef = useRef(null);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const prevLogCount = useRef(0);
 
   // Auto-scroll to bottom when new logs arrive
   useEffect(() => {
-    if (logContainerRef.current) {
+    if (!isCollapsed && logContainerRef.current) {
       logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
     }
-  }, [logs]);
+  }, [logs, isCollapsed]);
 
-  if (!logs || logs.length === 0) {
-    return (
-      <div className="agent-terminal">
-        <div className="terminal-header">
-          <div className="dot red"></div>
-          <div className="dot yellow"></div>
-          <div className="dot green"></div>
-          <span className="terminal-title">Agent Control Logic</span>
-        </div>
-        <div className="terminal-body empty" ref={logContainerRef}>
-          <span className="cursor-blink">System standing by...</span>
-        </div>
-      </div>
-    );
-  }
+  // Track new logs — increment unread count while collapsed
+  useEffect(() => {
+    const newLogs = logs.length - prevLogCount.current;
+    if (newLogs > 0 && isCollapsed) {
+      setUnreadCount(prev => prev + newLogs);
+    }
+    prevLogCount.current = logs.length;
+  }, [logs.length, isCollapsed]);
+
+  const handleToggle = () => {
+    if (isCollapsed) setUnreadCount(0); // clear badge on expand
+    setIsCollapsed(prev => !prev);
+  };
+
+  const agentColor = (agent) => {
+    if (agent === 'Scout')       return 'text-yellow-400';
+    if (agent === 'Mapper')      return 'text-blue-400';
+    if (agent === 'Optimizer')   return 'text-purple-400';
+    if (agent === 'Communicator') return 'text-green-400';
+    return '';
+  };
 
   return (
-    <div className="agent-terminal">
-      <div className="terminal-header">
-        <div className="dot red"></div>
-        <div className="dot yellow"></div>
-        <div className="dot green"></div>
+    <div className={`agent-terminal${isCollapsed ? ' collapsed' : ''}`}>
+      {/* ── Terminal Header (always visible, click to toggle) ── */}
+      <div className="terminal-header" onClick={handleToggle} style={{ cursor: 'pointer' }}>
+        <div className="dot red" />
+        <div className="dot yellow" />
+        <div className="dot green" />
         <span className="terminal-title">Agent Control Logic</span>
+        {unreadCount > 0 && (
+          <span className="terminal-unread">{unreadCount} new</span>
+        )}
+        <span className="terminal-toggle">{isCollapsed ? '▲' : '▼'}</span>
       </div>
-      <div className="terminal-body" ref={logContainerRef}>
-        {logs.map((log, idx) => {
-          // Parse time if needed
-          let timeStr = "";
-          if (log.timestamp) {
-            const date = new Date(log.timestamp);
-            timeStr = date.toLocaleTimeString([], { hour12: false });
-          }
 
-          let agentColor = "text-secondary";
-          if (log.agent === "Scout") agentColor = "text-yellow-400";
-          if (log.agent === "Mapper") agentColor = "text-blue-400";
-          if (log.agent === "Optimizer") agentColor = "text-purple-400";
-          if (log.agent === "Communicator") agentColor = "text-green-400";
-
-          return (
-            <div key={idx} className="terminal-line slide-in-bottom">
-              <span className="t-time">[{timeStr}]</span>
-              <span className={`t-agent ${agentColor}`}>&lt;{log.agent}&gt;</span>
-              <span className="t-message">{log.action}</span>
-            </div>
-          );
-        })}
-      </div>
+      {/* ── Terminal Body (hidden when collapsed) ── */}
+      {!isCollapsed && (
+        logs.length === 0 ? (
+          <div className="terminal-body empty" ref={logContainerRef}>
+            <span className="cursor-blink">System standing by...</span>
+          </div>
+        ) : (
+          <div className="terminal-body" ref={logContainerRef}>
+            {logs.map((log, idx) => {
+              const timeStr = log.timestamp
+                ? new Date(log.timestamp).toLocaleTimeString([], { hour12: false })
+                : '';
+              return (
+                <div key={idx} className="terminal-line slide-in-bottom">
+                  <span className="t-time">[{timeStr}]</span>
+                  <span className={`t-agent ${agentColor(log.agent)}`}>&lt;{log.agent}&gt;</span>
+                  <span className="t-message">{log.action}</span>
+                </div>
+              );
+            })}
+          </div>
+        )
+      )}
     </div>
   );
 }

@@ -4,7 +4,7 @@
  * routes as polylines, and disrupted nodes highlighted in red.
  */
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   MapContainer,
   TileLayer,
@@ -12,6 +12,7 @@ import {
   Polyline,
   Popup,
   useMap,
+  ZoomControl,
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -119,10 +120,12 @@ export default function MapView({ network, alerts, weather, selectedShipment }) 
       zoom={2}
       minZoom={2}
       maxZoom={10}
-      zoomControl={true}
+      zoomControl={false}
+      attributionControl={false}
       style={{ height: '100%', width: '100%' }}
     >
-      <TileLayer url={TILE_URL} attribution={TILE_ATTR} />
+      <TileLayer url={TILE_URL} />
+      <ZoomControl position="bottomleft" />
       <FitBounds nodes={nodes} />
 
       {shipmentPolylines}
@@ -161,17 +164,32 @@ export default function MapView({ network, alerts, weather, selectedShipment }) 
         const nw = getWeather(node.id);
 
         return (
-          <CircleMarker
-            key={node.id}
-            center={[node.location.lat, node.location.lng]}
-            radius={isDisrupted ? 10 : 7}
-            pathOptions={{
-              fillColor: color,
-              fillOpacity: isDisrupted ? 0.9 : 0.8,
-              color: isDisrupted ? DISRUPTED_COLOR : 'rgba(255,255,255,0.15)',
-              weight: isDisrupted ? 3 : 1,
-            }}
-          >
+          <React.Fragment key={node.id}>
+            {/* Pulse ring — only for disrupted nodes */}
+            {isDisrupted && (
+              <CircleMarker
+                center={[node.location.lat, node.location.lng]}
+                radius={20}
+                interactive={false}
+                pathOptions={{
+                  fillColor: 'transparent',
+                  fillOpacity: 0,
+                  color: DISRUPTED_COLOR,
+                  weight: 2,
+                  className: 'pulse-ring',
+                }}
+              />
+            )}
+            <CircleMarker
+              center={[node.location.lat, node.location.lng]}
+              radius={isDisrupted ? 10 : 7}
+              pathOptions={{
+                fillColor: color,
+                fillOpacity: isDisrupted ? 0.9 : 0.8,
+                color: isDisrupted ? DISRUPTED_COLOR : 'rgba(255,255,255,0.15)',
+                weight: isDisrupted ? 3 : 1,
+              }}
+            >
             <Popup>
               <div className="node-popup">
                 <h3>{node.name}</h3>
@@ -210,7 +228,8 @@ export default function MapView({ network, alerts, weather, selectedShipment }) 
                 )}
               </div>
             </Popup>
-          </CircleMarker>
+            </CircleMarker>
+          </React.Fragment>
         );
       })}
     </MapContainer>
