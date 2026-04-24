@@ -313,6 +313,7 @@ Responsible for route optimization.
 * Use Dijkstra (shortest path)
 * Use Yen’s algorithm (top K paths)
 * DO NOT compute all possible routes
+* Route selection uses a dynamic cost function evaluated per shipment across top-K candidate paths, combining transit time, monetary cost, forecast-based risk, and network cascade impact, with priority-aware weighting to enable preemptive and context-sensitive decision making.
 
 ---
 
@@ -436,6 +437,7 @@ Expose multiple trade-off routes:
 * Graph structure
 * Shipment data
 * Node metrics
+* The simulation dataset is ingested from JSON and transformed into a normalized relational schema (SQLite), enabling efficient querying, partial updates, and consistent state management across nodes, routes, and shipments.
 
 ---
 
