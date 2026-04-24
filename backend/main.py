@@ -21,7 +21,11 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.graph import SupplyChainGraph
-from backend.graph.cascade_model import calculate_cascade_debt
+from backend.graph.cascade_model import (
+    compute_node_risk_scores,
+    calculate_cascade_debt,
+    compute_network_health,
+)
 from backend.feeds.weather import WeatherFeed
 from backend.ml.anomaly import AnomalyDetector, DisruptionAlert
 from backend.ml.risk_horizon import generate_risk_horizon
@@ -59,10 +63,21 @@ def alert_to_dict(alert: DisruptionAlert) -> dict[str, Any]:
     return d
 
 
-def build_payload(alerts: list[DisruptionAlert], agent_logs: list = None) -> str:
+def build_payload(
+    alerts: list[DisruptionAlert],
+    agent_logs: list | None = None,
+    risk_scores: dict | None = None,
+    cascade_debt: list | None = None,
+    network_health: int = 100,
+) -> str:
     """Build the JSON payload that gets pushed over WebSocket."""
     if agent_logs is None:
         agent_logs = []
+    if risk_scores is None:
+        risk_scores = {}
+    if cascade_debt is None:
+        cascade_debt = []
+
     weather_summary = []
     for nw in weather_feed.results.values():
         if nw.fetched:
@@ -84,9 +99,10 @@ def build_payload(alerts: list[DisruptionAlert], agent_logs: list = None) -> str
         "alerts_count": len(alerts),
         "alerts": [alert_to_dict(a) for a in alerts],
         "weather": weather_summary,
-        "cascade_debt": calculate_cascade_debt(scg),
+        "cascade_debt": cascade_debt,
         "risk_horizon": generate_risk_horizon(alerts),
         "agent_logs": agent_logs,
+        "network_health": network_health,
         "network": {
             "nodes": scg.graph.number_of_nodes(),
             "edges": scg.graph.number_of_edges(),
@@ -124,14 +140,24 @@ async def scan_loop() -> None:
             await loop.run_in_executor(None, weather_feed.fetch_all, 0.15)
 
             alerts = detector.evaluate(weather_feed.results)
-            
-            # Run agents
-            agent_logs, _ = agent_orchestrator.process_anomalies(alerts, scg)
+
+            # Compute dynamic analytics
+            risk_scores = compute_node_risk_scores(scg, alerts)
+            cascade_debt = calculate_cascade_debt(scg, risk_scores)
+            network_health = compute_network_health(scg, risk_scores, alerts)
+
+            # Run agents with full context
+            agent_logs, _ = agent_orchestrator.process_anomalies(
+                alerts, scg,
+                risk_scores=risk_scores,
+                cascade_debt=cascade_debt,
+            )
 
             # terminal logging
             if alerts:
                 log.warning(
-                    "DISRUPTIONS DETECTED: %d alert(s)", len(alerts)
+                    "DISRUPTIONS DETECTED: %d alert(s) | Health: %d/100",
+                    len(alerts), network_health,
                 )
                 for a in alerts:
                     log.warning(
@@ -143,15 +169,20 @@ async def scan_loop() -> None:
                         "; ".join(a.reasons),
                     )
             else:
-                log.info("Scan complete — no disruptions")
-                
+                log.info("Scan complete — no disruptions | Health: %d/100", network_health)
+
             if agent_logs:
                 for alog in agent_logs:
-                    log.info("  [%s API] %s", alog["agent"].upper(), alog["action"])
+                    log.info("  [%s] %s", alog["agent"].upper(), alog["action"])
 
             # push to browsers
             if clients:
-                msg = build_payload(alerts, agent_logs)
+                msg = build_payload(
+                    alerts, agent_logs,
+                    risk_scores=risk_scores,
+                    cascade_debt=cascade_debt,
+                    network_health=network_health,
+                )
                 await broadcast(msg)
                 log.info("Pushed to %d client(s)", len(clients))
             else:

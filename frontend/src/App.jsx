@@ -20,6 +20,11 @@ export default function App() {
   const weather = data?.weather || [];
   const network = data?.network || { nodes: 0, edges: 0, shipments: 0 };
   const timestamp = data?.timestamp;
+  const networkHealth = data?.network_health ?? null;
+
+  const healthColor = networkHealth !== null
+    ? networkHealth >= 80 ? 'live' : networkHealth >= 50 ? 'warning' : 'critical'
+    : 'warning';
 
   return (
     <div className="app-layout">
@@ -36,6 +41,12 @@ export default function App() {
               <div className={`dot ${connected ? 'live' : 'warning'}`} />
               {connected ? 'Live' : 'Reconnecting...'}
             </div>
+            {networkHealth !== null && (
+              <div className={`status-badge health-badge ${healthColor}`}>
+                <span className="health-icon">♥</span>
+                Health <span className="health-value">{networkHealth}</span>
+              </div>
+            )}
             {alerts.length > 0 && (
               <div className="status-badge">
                 <div className="dot warning" />

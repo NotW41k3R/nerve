@@ -155,6 +155,36 @@ body {
   50% { opacity: 0.5; transform: scale(0.8); }
 }
 
+/* ── Health Badge ───────────────────────────────────────────── */
+.health-badge {
+  font-weight: 600;
+  gap: 6px;
+}
+
+.health-badge.live {
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--accent-emerald);
+}
+
+.health-badge.warning {
+  border-color: rgba(245, 158, 11, 0.4);
+  color: var(--accent-amber);
+}
+
+.health-badge.critical {
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--severity-critical);
+}
+
+.health-icon {
+  font-size: 12px;
+}
+
+.health-value {
+  font-weight: 800;
+  font-size: 13px;
+}
+
 /* ── Network Stats (bottom-left) ───────────────────────────── */
 .network-stats {
   position: absolute;

@@ -283,3 +283,5 @@ Open-Meteo (weather, zero registration needed) · NewsAPI free tier (100 req/day
 Database — SQLite + Redis (local, zero cost)
 SQLite for shipment/route data (no server needed, file-based) · In-memory Python dict for graph state · No cloud DB needed for hackathon
 Runs entirely on your laptop 
+
+Add a User System that manages vibility accross the network for different share holders
