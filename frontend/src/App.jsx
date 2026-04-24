@@ -11,6 +11,7 @@ import ShipmentSearch from './components/ShipmentSearch';
 import CascadeDebt from './components/CascadeDebt';
 import RiskHorizon from './components/RiskHorizon';
 import AgentLog from './components/AgentLog';
+import DisruptionGenerator from './components/DisruptionGenerator';
 
 export default function App() {
   const { connected, data } = useWebSocket();
@@ -86,10 +87,11 @@ export default function App() {
         {/* Agent Terminal Bottom */}
         <AgentLog logs={data?.agent_logs || []} />
 
-        {/* WS Connection */}
-        <div className={`connection-status ${connected ? 'connected' : 'disconnected'}`}>
-          <div className="ws-dot" />
-          {connected ? 'WebSocket Connected' : 'Disconnected'}
+
+
+        {/* Top Right Controls */}
+        <div className="top-right-controls">
+          <DisruptionGenerator />
         </div>
       </div>
 

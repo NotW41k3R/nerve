@@ -19,6 +19,7 @@ from typing import Any
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from backend.graph import SupplyChainGraph
 from backend.graph.cascade_model import (
@@ -49,6 +50,9 @@ scg = SupplyChainGraph()
 weather_feed = WeatherFeed(dict(scg.graph.nodes(data=True)))
 detector = AnomalyDetector()
 agent_orchestrator = AgentOrchestrator()
+
+# active weather overrides for simulation
+weather_overrides: dict[str, dict[str, float]] = {}
 
 # connected WebSocket clients
 clients: set[WebSocket] = set()
@@ -138,6 +142,14 @@ async def scan_loop() -> None:
             # run blocking I/O in a thread so we don't stall the event loop
             loop = asyncio.get_running_loop()
             await loop.run_in_executor(None, weather_feed.fetch_all, 0.15)
+
+            # apply simulated weather overrides
+            for nid, overrides in weather_overrides.items():
+                if nid in weather_feed.results:
+                    nw = weather_feed.results[nid]
+                    for param, val in overrides.items():
+                        if hasattr(nw, param):
+                            setattr(nw, param, val)
 
             alerts = detector.evaluate(weather_feed.results)
 
@@ -281,6 +293,30 @@ async def get_alerts():
         "alerts_count": len(detector.alerts),
         "alerts": [alert_to_dict(a) for a in detector.alerts],
     }
+
+
+class DisruptionOverride(BaseModel):
+    node_id: str
+    parameter: str
+    value: float
+
+
+@app.post("/api/disruption/simulate")
+async def simulate_disruption(payload: DisruptionOverride):
+    """Inject a simulated extreme weather condition onto a specific node."""
+    if payload.node_id not in weather_overrides:
+        weather_overrides[payload.node_id] = {}
+    weather_overrides[payload.node_id][payload.parameter] = payload.value
+    log.info("Simulated Disruption: %s set %s to %f", payload.node_id, payload.parameter, payload.value)
+    return {"status": "success", "overrides": weather_overrides}
+
+
+@app.post("/api/disruption/clear")
+async def clear_disruptions():
+    """Clear all active simulated weather disruptions."""
+    weather_overrides.clear()
+    log.info("Cleared all simulated disruptions.")
+    return {"status": "success"}
 
 
 # ── WebSocket endpoint ────────────────────────────────────────────

@@ -219,6 +219,50 @@
       "current_load": 610,
       "status": "operational",
       "risk_level": "low"
+    },
+    {
+      "id": "N21",
+      "name": "Ningbo Port",
+      "type": "port",
+      "location": { "lat": 29.8683, "lng": 121.5439 },
+      "capacity": 1000,
+      "processing_time_hrs": 12,
+      "current_load": 600,
+      "status": "operational",
+      "risk_level": "low"
+    },
+    {
+      "id": "N22",
+      "name": "Long Beach Port",
+      "type": "port",
+      "location": { "lat": 33.7541, "lng": -118.1928 },
+      "capacity": 1050,
+      "processing_time_hrs": 14,
+      "current_load": 800,
+      "status": "operational",
+      "risk_level": "medium"
+    },
+    {
+      "id": "N23",
+      "name": "Antwerp Port",
+      "type": "port",
+      "location": { "lat": 51.2194, "lng": 4.4025 },
+      "capacity": 1200,
+      "processing_time_hrs": 10,
+      "current_load": 750,
+      "status": "operational",
+      "risk_level": "low"
+    },
+    {
+      "id": "N24",
+      "name": "Hong Kong Port",
+      "type": "port",
+      "location": { "lat": 22.3193, "lng": 114.1694 },
+      "capacity": 1100,
+      "processing_time_hrs": 11,
+      "current_load": 650,
+      "status": "operational",
+      "risk_level": "low"
     }
   ],
 
@@ -551,6 +595,160 @@
       "base_transit_time_hrs": 12,
       "cost_per_unit": 450,
       "risk_factor": 0.05,
+      "status": "active"
+    },
+    {
+      "id": "R31",
+      "from_node": "N01",
+      "to_node": "N21",
+      "transport_mode": "truck",
+      "distance_km": 210,
+      "base_transit_time_hrs": 4,
+      "cost_per_unit": 20,
+      "risk_factor": 0.05,
+      "status": "active"
+    },
+    {
+      "id": "R32",
+      "from_node": "N02",
+      "to_node": "N24",
+      "transport_mode": "truck",
+      "distance_km": 40,
+      "base_transit_time_hrs": 1,
+      "cost_per_unit": 10,
+      "risk_factor": 0.05,
+      "status": "active"
+    },
+    {
+      "id": "R33",
+      "from_node": "N21",
+      "to_node": "N08",
+      "transport_mode": "sea",
+      "distance_km": 10400,
+      "base_transit_time_hrs": 330,
+      "cost_per_unit": 195,
+      "risk_factor": 0.12,
+      "status": "active"
+    },
+    {
+      "id": "R34",
+      "from_node": "N21",
+      "to_node": "N22",
+      "transport_mode": "sea",
+      "distance_km": 10450,
+      "base_transit_time_hrs": 332,
+      "cost_per_unit": 190,
+      "risk_factor": 0.1,
+      "status": "active"
+    },
+    {
+      "id": "R35",
+      "from_node": "N04",
+      "to_node": "N22",
+      "transport_mode": "sea",
+      "distance_km": 10550,
+      "base_transit_time_hrs": 338,
+      "cost_per_unit": 195,
+      "risk_factor": 0.11,
+      "status": "active"
+    },
+    {
+      "id": "R36",
+      "from_node": "N24",
+      "to_node": "N08",
+      "transport_mode": "sea",
+      "distance_km": 11000,
+      "base_transit_time_hrs": 350,
+      "cost_per_unit": 210,
+      "risk_factor": 0.13,
+      "status": "active"
+    },
+    {
+      "id": "R37",
+      "from_node": "N24",
+      "to_node": "N05",
+      "transport_mode": "sea",
+      "distance_km": 2500,
+      "base_transit_time_hrs": 80,
+      "cost_per_unit": 65,
+      "risk_factor": 0.06,
+      "status": "active"
+    },
+    {
+      "id": "R38",
+      "from_node": "N22",
+      "to_node": "N12",
+      "transport_mode": "rail",
+      "distance_km": 2800,
+      "base_transit_time_hrs": 48,
+      "cost_per_unit": 85,
+      "risk_factor": 0.08,
+      "status": "active"
+    },
+    {
+      "id": "R39",
+      "from_node": "N05",
+      "to_node": "N23",
+      "transport_mode": "sea",
+      "distance_km": 15000,
+      "base_transit_time_hrs": 480,
+      "cost_per_unit": 240,
+      "risk_factor": 0.1,
+      "status": "active"
+    },
+    {
+      "id": "R40",
+      "from_node": "N23",
+      "to_node": "N11",
+      "transport_mode": "truck",
+      "distance_km": 400,
+      "base_transit_time_hrs": 5,
+      "cost_per_unit": 28,
+      "risk_factor": 0.03,
+      "status": "active"
+    },
+    {
+      "id": "R41",
+      "from_node": "N23",
+      "to_node": "N14",
+      "transport_mode": "truck",
+      "distance_km": 350,
+      "base_transit_time_hrs": 8,
+      "cost_per_unit": 35,
+      "risk_factor": 0.04,
+      "status": "active"
+    },
+    {
+      "id": "R42",
+      "from_node": "N21",
+      "to_node": "N05",
+      "transport_mode": "sea",
+      "distance_km": 3700,
+      "base_transit_time_hrs": 118,
+      "cost_per_unit": 78,
+      "risk_factor": 0.11,
+      "status": "active"
+    },
+    {
+      "id": "R43",
+      "from_node": "N21",
+      "to_node": "N07",
+      "transport_mode": "sea",
+      "distance_km": 19400,
+      "base_transit_time_hrs": 620,
+      "cost_per_unit": 290,
+      "risk_factor": 0.17,
+      "status": "active"
+    },
+    {
+      "id": "R44",
+      "from_node": "N21",
+      "to_node": "N23",
+      "transport_mode": "sea",
+      "distance_km": 19450,
+      "base_transit_time_hrs": 622,
+      "cost_per_unit": 295,
+      "risk_factor": 0.16,
       "status": "active"
     }
   ],
