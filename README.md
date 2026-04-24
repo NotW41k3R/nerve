@@ -82,7 +82,21 @@ This is the FastAPI application that orchestrates the backend and serves data to
     *   Accepts incoming WebSocket connections from the frontend dashboard.
     *   Maintains a set of active `clients`.
     *   Sends an immediate initial payload upon connection.
-*   **REST Endpoints**: Provides basic APIs (`/api/network`, `/api/shipments`, `/api/alerts`) returning system state, useful for initial frontend load before WebSocket updates arrive.
+*   **REST Endpoints**: 
+    *   `/api/network`, `/api/shipments`, `/api/alerts`: Provide basic system state for frontend initialization.
+    *   `/api/shipments/{shipment_id}`: Returns exact transit history, current node, priority, and disruption details for a specific queried shipment.
+
+## Frontend Dashboard
+
+The frontend is a Vite + React application providing a rich, dark-themed interactive map interface to visualize the supply chain network.
+
+### Visualizing the Data
+
+*   **Interactive Carto Map (`MapView.jsx`)**: Uses `react-leaflet` to plot factories, ports, warehouses, hubs, and routes geographically. Features custom styling where disrupted nodes throb in red and alert popup panels offer real-time conditions.
+*   **Live Disruption Stream (`AlertPanel.jsx`)**: A right-hand sidebar receiving WebSocket updates. It dynamically injects animated alert cards whenever weather conditions breach safety thresholds at any node.
+*   **Shipment Search Engine (`ShipmentSearch.jsx`)**: Enables operators to track cargo in real-time. Typing an ID (like `S005`) calls the backend API and reveals:
+    *   **Map Highlighting**: The specific route for that shipment is projected onto the globe. The journey completed so far renders as a thick green polyline, while the future intended path displays as a dashed blue line.
+    *   **Route Progression Graph**: The sidebar replaces the alert list with a detailed, horizontally scrolling line graph. It maps out each transition node from Origin to Destination showing the exact live position (`Current`), visualizing exactly how far the cargo has traversed and where it's going next.
 
 ---
 
