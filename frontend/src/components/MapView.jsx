@@ -192,7 +192,7 @@ export default function MapView({ network, alerts, weather, selectedShipment }) 
             >
             <Popup>
               <div className="node-popup">
-                <h3>{node.name}</h3>
+                <h3>{node.id} — {node.name}</h3>
                 <div className="popup-type">{node.type.replace('_', ' ')}</div>
                 <div className="popup-row">
                   <span>Status</span>
