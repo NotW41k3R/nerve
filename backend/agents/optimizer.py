@@ -7,6 +7,11 @@ dynamic cost function per Section 7.3 of the detailed ideation:
 
 Weights are priority-aware (high-priority shipments pay more attention
 to time and risk; low-priority shipments focus on monetary cost).
+
+Supports evaluation caching: the orchestrator passes a mutable
+processed_shipments dict.  Shipments already present are skipped
+(no redundant graph computation), and newly evaluated shipments are
+added to the dict so subsequent scan cycles skip them too.
 """
 
 import networkx as nx
@@ -104,13 +109,26 @@ class OptimizerAgent:
         scg: SupplyChainGraph,
         risk_scores: dict[str, float] | None = None,
         cascade_debt: list[dict] | None = None,
+        processed_shipments: dict[str, dict] | None = None,
     ) -> tuple[dict, list[dict]]:
         """
         Calculate the best reroutes for impacted shipments using
         Yen's K-shortest paths on the dynamically weighted graph.
+
+        processed_shipments is a mutable dict maintained by the orchestrator.
+        Shipments already present are skipped; newly evaluated shipments are
+        added in-place so future scan cycles skip them automatically.
         """
+        if processed_shipments is None:
+            processed_shipments = {}
+
         logs: list[dict] = []
         reroutes: dict[str, list[str]] = {}
+
+        # Counters for the summary log of skipped shipments
+        skipped_rerouted = 0
+        skipped_optimal = 0
+        skipped_blocked = 0
 
         # De-duplicate shipments across alerts
         unique_shipments: dict[str, dict] = {}
@@ -125,6 +143,18 @@ class OptimizerAgent:
             if curr == dest:
                 continue
 
+            # ── Skip if already evaluated for this disruption set ──
+            if s_id in processed_shipments:
+                result = processed_shipments[s_id]["result"]
+                if result == "rerouted":
+                    skipped_rerouted += 1
+                elif result == "optimal":
+                    skipped_optimal += 1
+                elif result == "blocked":
+                    skipped_blocked += 1
+                continue
+
+            # ── Standard optimization ────────────────────────────
             dynamic_G = self._build_dynamic_cost_graph(
                 scg, shipment, actionable_alerts, risk_scores, cascade_debt
             )
@@ -141,6 +171,7 @@ class OptimizerAgent:
                     best_paths.append(path)
 
                 if not best_paths:
+                    processed_shipments[s_id] = {"result": "blocked", "route": None}
                     logs.append({
                         "agent": "Optimizer",
                         "action": f"No viable alternate routes exist for {s_id}.",
@@ -159,6 +190,7 @@ class OptimizerAgent:
 
                 if best_route != orig_remaining:
                     reroutes[s_id] = best_route
+                    processed_shipments[s_id] = {"result": "rerouted", "route": best_route}
 
                     # Compute original vs new cost for the communicator
                     orig_cost = self._path_cost(dynamic_G, orig_remaining) if len(orig_remaining) > 1 else None
@@ -175,12 +207,14 @@ class OptimizerAgent:
                         ),
                     })
                 else:
+                    processed_shipments[s_id] = {"result": "optimal", "route": None}
                     logs.append({
                         "agent": "Optimizer",
                         "action": f"Checked {s_id}. Current route remains optimal despite disruption.",
                     })
 
             except nx.NetworkXNoPath:
+                processed_shipments[s_id] = {"result": "blocked", "route": None}
                 logs.append({
                     "agent": "Optimizer",
                     "action": f"CRITICAL: {s_id} is completely blocked from reaching destination.",
@@ -190,6 +224,24 @@ class OptimizerAgent:
                     "agent": "Optimizer",
                     "action": f"Error calculating route for {s_id}: {e}",
                 })
+
+        # ── Summary log for skipped (already-evaluated) shipments ──
+        skipped_total = skipped_rerouted + skipped_optimal + skipped_blocked
+        if skipped_total > 0:
+            parts = []
+            if skipped_rerouted:
+                parts.append(f"{skipped_rerouted} rerouted")
+            if skipped_optimal:
+                parts.append(f"{skipped_optimal} on optimal path")
+            if skipped_blocked:
+                parts.append(f"{skipped_blocked} blocked")
+            logs.append({
+                "agent": "Monitor",
+                "action": (
+                    f"{skipped_total} shipment(s) already evaluated — "
+                    f"standing by ({', '.join(parts)})."
+                ),
+            })
 
         return reroutes, logs
 

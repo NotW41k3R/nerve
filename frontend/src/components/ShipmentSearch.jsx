@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const QUICK_IDS = ['S001', 'S005', 'S012', 'S025', 'S048'];
 
@@ -170,6 +171,11 @@ export default function ShipmentSearch({ onResult, agentLogs = [] }) {
               <span>{new Date(result.estimated_arrival).toLocaleDateString()}</span>
             </div>
           </div>
+
+          {/* Full Detail Link */}
+          <Link to={`/shipment/${result.id}`} className="detail-link">
+            View Full Details →
+          </Link>
         </div>
       )}
     </div>

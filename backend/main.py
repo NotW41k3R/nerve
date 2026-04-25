@@ -133,24 +133,39 @@ import time
 
 last_weather_fetch = 0
 WEATHER_FETCH_INTERVAL = 300  # 5 minutes
+_weather_fetching = False
+
+
+async def _background_weather_fetch() -> None:
+    """Fetch weather in a background thread without blocking the scan loop."""
+    global last_weather_fetch, _weather_fetching
+    _weather_fetching = True
+    try:
+        loop = asyncio.get_running_loop()
+        await loop.run_in_executor(None, weather_feed.fetch_all, 0.15)
+        last_weather_fetch = time.time()
+        log.info("Weather fetch complete for %d nodes", len(weather_feed.results))
+    except Exception:
+        log.exception("Weather fetch failed")
+    finally:
+        _weather_fetching = False
+
 
 async def scan_loop() -> None:
     """
     Every SCAN_INTERVAL_SECONDS:
-      1. Fetch fresh weather for all nodes (rate-limited to 5 mins)
-      2. Run anomaly detection
+      1. Kick off weather fetch in background (non-blocking, rate-limited to 5 mins)
+      2. Run anomaly detection with whatever weather data is available
       3. Push results to all connected clients
     """
     log.info("Scanner started  (interval=%ds)", SCAN_INTERVAL_SECONDS)
-    global last_weather_fetch
     while True:
         try:
             current_time = time.time()
-            if current_time - last_weather_fetch >= WEATHER_FETCH_INTERVAL:
-                # run blocking I/O in a thread so we don't stall the event loop
-                loop = asyncio.get_running_loop()
-                await loop.run_in_executor(None, weather_feed.fetch_all, 0.15)
-                last_weather_fetch = current_time
+            if (current_time - last_weather_fetch >= WEATHER_FETCH_INTERVAL
+                    and not _weather_fetching):
+                # Fire-and-forget: don't block the scan loop
+                asyncio.create_task(_background_weather_fetch())
 
             # apply simulated weather overrides
             for nid, overrides in weather_overrides.items():
@@ -295,6 +310,141 @@ async def get_shipment(shipment_id: str):
     raise HTTPException(status_code=404, detail="Shipment not found")
 
 
+@app.get("/api/shipments/{shipment_id}/detail")
+async def get_shipment_detail(shipment_id: str):
+    """Return enriched shipment data for the detail page."""
+    from fastapi import HTTPException
+
+    shipment = None
+    for s in scg.shipments:
+        if s["id"] == shipment_id:
+            shipment = s
+            break
+    if not shipment:
+        raise HTTPException(status_code=404, detail="Shipment not found")
+
+    # ── Node details for every node on the route ──
+    all_route_nodes = set(shipment.get("planned_route", []))
+    all_route_nodes.update(shipment.get("route_taken", []))
+    node_details = {}
+    for nid, attrs in scg.graph.nodes(data=True):
+        if nid in all_route_nodes:
+            node_details[nid] = {
+                "id": nid,
+                "name": attrs.get("name", nid),
+                "type": attrs.get("type", "unknown"),
+                "location": attrs.get("location", {}),
+                "capacity": attrs.get("capacity", 0),
+                "current_load": attrs.get("current_load", 0),
+                "status": attrs.get("status", "unknown"),
+                "risk_level": attrs.get("risk_level", "unknown"),
+                "processing_time_hrs": attrs.get("processing_time_hrs", 0),
+            }
+
+    # ── Route edges between consecutive planned nodes ──
+    planned = shipment.get("planned_route", [])
+    route_edges = []
+    for i in range(len(planned) - 1):
+        u, v = planned[i], planned[i + 1]
+        if scg.graph.has_edge(u, v):
+            edata = scg.graph[u][v]
+            route_edges.append({
+                "from": u,
+                "to": v,
+                "id": edata.get("id", f"{u}->{v}"),
+                "transport_mode": edata.get("transport_mode", "unknown"),
+                "distance_km": edata.get("distance_km", 0),
+                "base_transit_time_hrs": edata.get("base_transit_time_hrs", 0),
+                "cost_per_unit": edata.get("cost_per_unit", 0),
+                "risk_factor": edata.get("risk_factor", 0),
+            })
+
+    # ── ETA breakdown per hop ──
+    eta_breakdown = []
+    cumulative_hrs = 0
+    for edge in route_edges:
+        transit = edge["base_transit_time_hrs"]
+        dest_node = node_details.get(edge["to"], {})
+        processing = dest_node.get("processing_time_hrs", 0)
+        cumulative_hrs += transit + processing
+        eta_breakdown.append({
+            "from": edge["from"],
+            "to": edge["to"],
+            "transport_mode": edge["transport_mode"],
+            "transit_hrs": transit,
+            "processing_hrs": processing,
+            "cumulative_hrs": cumulative_hrs,
+        })
+
+    # ── Active alerts affecting this shipment's route ──
+    route_alerts = []
+    for a in detector.alerts:
+        if a.node_id in all_route_nodes:
+            route_alerts.append(alert_to_dict(a))
+
+    # ── Reroute history for this shipment ──
+    reroute_history = [
+        entry for entry in agent_orchestrator.reroute_history
+        if entry["shipment_id"] == shipment_id
+    ]
+
+    # ── Nodes that were on original route but rerouted away from ──
+    original_route = shipment.get("planned_route", [])
+    avoided_nodes = []
+    for entry in reroute_history:
+        old_set = set(entry.get("old_route", []))
+        new_set = set(entry.get("new_route", []))
+        for nid in old_set - new_set:
+            if nid not in avoided_nodes:
+                avoided_nodes.append(nid)
+
+    # Add node details for avoided nodes too
+    for nid in avoided_nodes:
+        if nid not in node_details:
+            if scg.graph.has_node(nid):
+                attrs = scg.graph.nodes[nid]
+                node_details[nid] = {
+                    "id": nid,
+                    "name": attrs.get("name", nid),
+                    "type": attrs.get("type", "unknown"),
+                    "location": attrs.get("location", {}),
+                    "capacity": attrs.get("capacity", 0),
+                    "current_load": attrs.get("current_load", 0),
+                    "status": attrs.get("status", "unknown"),
+                    "risk_level": attrs.get("risk_level", "unknown"),
+                    "processing_time_hrs": attrs.get("processing_time_hrs", 0),
+                }
+
+    # ── Risk score ──
+    risk_score = 0
+    for ra in route_alerts:
+        sev = ra.get("severity", "")
+        if sev == "CRITICAL":
+            risk_score += 35
+        elif sev == "HIGH":
+            risk_score += 20
+        elif sev == "MEDIUM":
+            risk_score += 10
+        else:
+            risk_score += 5
+    priority_mult = {"critical": 1.4, "high": 1.2, "medium": 1.0, "low": 0.8}
+    risk_score = min(100, int(risk_score * priority_mult.get(
+        shipment.get("priority", "medium").lower(), 1.0
+    )))
+
+    return {
+        "shipment": shipment,
+        "node_details": node_details,
+        "route_edges": route_edges,
+        "eta_breakdown": eta_breakdown,
+        "total_transit_hrs": cumulative_hrs,
+        "route_alerts": route_alerts,
+        "reroute_history": reroute_history,
+        "avoided_nodes": avoided_nodes,
+        "risk_score": risk_score,
+    }
+
+
 @app.get("/api/alerts")
 async def get_alerts():
     """Return the latest cached alerts (from the last scan cycle)."""
@@ -324,7 +474,8 @@ async def simulate_disruption(payload: DisruptionOverride):
 async def clear_disruptions():
     """Clear all active simulated weather disruptions."""
     weather_overrides.clear()
-    log.info("Cleared all simulated disruptions.")
+    agent_orchestrator.clear_reroutes()
+    log.info("Cleared all simulated disruptions and reroute tracking.")
     return {"status": "success"}
 
 

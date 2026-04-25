@@ -28,10 +28,11 @@ export default function AgentLog({ logs = [] }) {
   };
 
   const agentColor = (agent) => {
-    if (agent === 'Scout')       return 'text-yellow-400';
-    if (agent === 'Mapper')      return 'text-blue-400';
-    if (agent === 'Optimizer')   return 'text-purple-400';
+    if (agent === 'Scout')        return 'text-yellow-400';
+    if (agent === 'Mapper')       return 'text-blue-400';
+    if (agent === 'Optimizer')    return 'text-purple-400';
     if (agent === 'Communicator') return 'text-green-400';
+    if (agent === 'Monitor')      return 'text-cyan-400';
     return '';
   };
 
@@ -53,7 +54,7 @@ export default function AgentLog({ logs = [] }) {
       {!isCollapsed && (
         logs.length === 0 ? (
           <div className="terminal-body empty" ref={logContainerRef}>
-            <span className="cursor-blink">System standing by...</span>
+            <span className="cursor-blink">System standing by... No active disruptions.</span>
           </div>
         ) : (
           <div className="terminal-body" ref={logContainerRef}>
