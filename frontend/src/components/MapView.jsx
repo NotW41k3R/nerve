@@ -16,7 +16,8 @@ import {
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const TILE_URL_DARK = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const TILE_URL_LIGHT = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
 const TILE_ATTR = '&copy; <a href="https://carto.com/">CARTO</a>';
 
 /* Node type -> color mapping */
@@ -47,7 +48,17 @@ function FitBounds({ nodes }) {
 export default function MapView({ network, alerts, weather, selectedShipment }) {
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
+  const [activeTheme, setActiveTheme] = useState(() => localStorage.getItem('nerve_theme') || 'default');
   const disruptedIds = new Set((alerts || []).map((a) => a.node_id));
+
+  useEffect(() => {
+    const handleThemeChange = () => setActiveTheme(localStorage.getItem('nerve_theme') || 'default');
+    window.addEventListener('theme_changed', handleThemeChange);
+    return () => window.removeEventListener('theme_changed', handleThemeChange);
+  }, []);
+
+  const isLightMode = activeTheme === 'sakura-pro' || activeTheme === 'orchid-data';
+  const currentTileUrl = isLightMode ? TILE_URL_LIGHT : TILE_URL_DARK;
 
   /* Fetch network data on mount (REST fallback) */
   useEffect(() => {
@@ -124,8 +135,8 @@ export default function MapView({ network, alerts, weather, selectedShipment }) 
       attributionControl={false}
       style={{ height: '100%', width: '100%' }}
     >
-      <TileLayer url={TILE_URL} />
-      <ZoomControl position="bottomleft" />
+      <TileLayer url={currentTileUrl} attribution={TILE_ATTR} />
+      <ZoomControl position="topright" />
       <FitBounds nodes={nodes} />
 
       {shipmentPolylines}

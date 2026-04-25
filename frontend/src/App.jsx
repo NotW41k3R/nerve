@@ -13,56 +13,27 @@ import RiskHorizon from './components/RiskHorizon';
 import AgentLog from './components/AgentLog';
 import DisruptionGenerator from './components/DisruptionGenerator';
 import BookingEngine from './components/BookingEngine';
+import ThemeSelector from './components/ThemeSelector';
 import ToastContainer, { useToast } from './components/Toast';
 
 /**
  * Compute a 4-point risk horizon for a specific shipment
- * using only data already available in the frontend.
- * Returns [{time, probability}, ...] matching the global WS format.
  */
 function computeShipmentRiskHorizon(shipment, alerts) {
   if (!shipment) return null;
-
-  // Remaining nodes from current position onward
   const planned = shipment.planned_route || [];
   const currIdx = planned.indexOf(shipment.current_node);
   const remaining = currIdx >= 0 ? planned.slice(currIdx) : planned;
-
-  // How many remaining nodes are actively disrupted right now?
   const disruptedIds = new Set((alerts || []).map(a => a.node_id));
   const disruptedCount = remaining.filter(n => disruptedIds.has(n)).length;
-
-  // Base risk from shipment status
-  const statusRisk = {
-    delayed:     65,
-    in_transit:  20,
-    processing:  10,
-    delivered:    0,
-  }[shipment.status] ?? 15;
-
-  // Priority multiplier
-  const priorityMult = {
-    critical: 1.4,
-    high:     1.2,
-    medium:   1.0,
-    low:      0.8,
-  }[shipment.priority?.toLowerCase()] ?? 1.0;
-
-  // Extra risk from known disruptions already on shipment
+  const statusRisk = { delayed: 65, in_transit: 20, processing: 10, delivered: 0 }[shipment.status] ?? 15;
+  const priorityMult = { critical: 1.4, high: 1.2, medium: 1.0, low: 0.8 }[shipment.priority?.toLowerCase()] ?? 1.0;
   const knownDisruptionRisk = (shipment.disruptions?.length || 0) * 12;
-
-  // Extra risk from live alert nodes on remaining route
   const liveRouteRisk = disruptedCount * 18;
-
-  const nowRisk = Math.min(100, Math.round(
-    (statusRisk + knownDisruptionRisk + liveRouteRisk) * priorityMult
-  ));
-
-  // 4-point forecast curve: risk typically peaks then tapers
+  const nowRisk = Math.min(100, Math.round((statusRisk + knownDisruptionRisk + liveRouteRisk) * priorityMult));
   const p6h  = Math.min(100, Math.round(nowRisk * 1.10));
   const p24h = Math.min(100, Math.round(nowRisk * 0.80));
   const p72h = Math.min(100, Math.round(nowRisk * 0.55));
-
   return [
     { time: 'Now',  probability: nowRisk },
     { time: '+6h',  probability: p6h  },
@@ -71,11 +42,34 @@ function computeShipmentRiskHorizon(shipment, alerts) {
   ];
 }
 
+/* ── Maximize Modal Wrapper ─────────────────────────────── */
+function MaximizeModal({ title, icon, onClose, children }) {
+  return (
+    <div className="fullscreen-modal-overlay" onClick={onClose}>
+      <div className="fullscreen-modal-content panel-maximize" onClick={e => e.stopPropagation()}>
+        <div className="fmodal-header">
+          <div className="fmodal-title-row">
+            {icon && <span className="fmodal-icon">{icon}</span>}
+            <h2>{title}</h2>
+          </div>
+          <button className="fmodal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="fmodal-body panel-maximize-body">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const { connected, data } = useWebSocket();
   const [selectedShipment, setSelectedShipment] = useState(null);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const { toasts, addToast } = useToast();
+
+  // Which left-panel tab is maximized (null = none)
+  const [maximizedTab, setMaximizedTab] = useState(null);
 
   const alerts       = data?.alerts        || [];
   const weather      = data?.weather       || [];
@@ -84,19 +78,15 @@ export default function App() {
   const networkHealth = data?.network_health ?? null;
   const agentLogs    = data?.agent_logs    || [];
 
-  // Compute per-shipment risk when a shipment is selected
   const shipmentRisk = useMemo(
     () => computeShipmentRiskHorizon(selectedShipment, alerts),
     [selectedShipment, alerts]
   );
 
-  // Risk Horizon: use shipment-specific curve if available, else global WS data
   const activeRiskData    = shipmentRisk ?? (data?.risk_horizon || []);
   const riskForShipment   = !!shipmentRisk;
 
-  // Dismiss loading overlay: on first WS data OR after 5s timeout (backend offline)
   useEffect(() => {
-    // Timeout fallback — don't block UI if backend is down
     const timeout = setTimeout(() => setIsInitialLoad(false), 5000);
     if (data && isInitialLoad) {
       clearTimeout(timeout);
@@ -109,6 +99,9 @@ export default function App() {
   const healthColor = networkHealth === null
     ? 'warning'
     : networkHealth >= 80 ? 'live' : networkHealth >= 50 ? 'warning' : 'critical';
+
+  const openTab = (tab) => setMaximizedTab(tab);
+  const closeTab = () => setMaximizedTab(null);
 
   return (
     <div className="app-layout">
@@ -159,7 +152,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Network stats — moved into top bar to avoid map overlap */}
           <div className="network-stats-inline">
             <div className="stat-chip-sm">
               <span className="stat-label-sm">Nodes</span>
@@ -184,20 +176,40 @@ export default function App() {
           selectedShipment={selectedShipment}
         />
 
-        {/* Analytics Left Sidebar */}
+        {/* Analytics Left Sidebar — floating tabs (Cascade + Risk) */}
         <div className="analytics-sidebar">
-          <CascadeDebt debtData={data?.cascade_debt || []} />
-          <RiskHorizon
-            riskData={activeRiskData}
-            shipment={riskForShipment ? selectedShipment : null}
-          />
+          <div
+            className="sidebar-tab-float"
+            onClick={() => openTab('cascade')}
+            title="Click to expand"
+          >
+            <CascadeDebt debtData={data?.cascade_debt || []} compact />
+          </div>
+
+          <div
+            className="sidebar-tab-float"
+            onClick={() => openTab('risk')}
+            title="Click to expand"
+          >
+            <RiskHorizon
+              riskData={activeRiskData}
+              shipment={riskForShipment ? selectedShipment : null}
+            />
+          </div>
         </div>
 
-        {/* Agent Terminal (collapsible) */}
-        <AgentLog logs={agentLogs} />
+        {/* Agent Control — original bottom bar position, click to maximize */}
+        <div
+          className="agent-terminal-bottom-bar"
+          onClick={() => openTab('agent')}
+          title="Click to expand"
+        >
+          <AgentLog logs={agentLogs} compact />
+        </div>
 
         {/* Top Right Controls */}
-        <div className="top-right-controls">
+        <div className="top-right-controls" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <ThemeSelector />
           <BookingEngine onToast={addToast} />
           <DisruptionGenerator onToast={addToast} />
         </div>
@@ -216,6 +228,26 @@ export default function App() {
           connected={connected}
         />
       </div>
+
+      {/* ── Maximize Modals for left-panel tabs ── */}
+      {maximizedTab === 'cascade' && (
+        <MaximizeModal title="Cascade Debt Leaderboard" icon="⚡" onClose={closeTab}>
+          <CascadeDebt debtData={data?.cascade_debt || []} />
+        </MaximizeModal>
+      )}
+      {maximizedTab === 'risk' && (
+        <MaximizeModal title="Risk Horizon Forecast" icon="📈" onClose={closeTab}>
+          <RiskHorizon
+            riskData={activeRiskData}
+            shipment={riskForShipment ? selectedShipment : null}
+          />
+        </MaximizeModal>
+      )}
+      {maximizedTab === 'agent' && (
+        <MaximizeModal title="Agent Control Logic" icon="🤖" onClose={closeTab}>
+          <AgentLog logs={agentLogs} forceExpanded />
+        </MaximizeModal>
+      )}
     </div>
   );
 }

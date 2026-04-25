@@ -48,18 +48,18 @@ export default function RiskHorizon({ riskData = [], shipment = null }) {
       </div>
 
       <div className="risk-chart-container">
-        <ResponsiveContainer width="100%" height={160}>
-          <LineChart data={riskData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
+        <ResponsiveContainer width="100%" height={120}>
+          <LineChart data={riskData} margin={{ top: 8, right: 10, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
             <XAxis
               dataKey="time"
-              stroke="#94a3b8"
+              stroke="var(--text-muted)"
               fontSize={11}
               tickLine={false}
-              axisLine={{ stroke: 'rgba(255,255,255,0.1)' }}
+              axisLine={{ stroke: 'var(--border-subtle)' }}
             />
             <YAxis
-              stroke="#94a3b8"
+              stroke="var(--text-muted)"
               fontSize={11}
               tickLine={false}
               axisLine={false}
@@ -68,10 +68,11 @@ export default function RiskHorizon({ riskData = [], shipment = null }) {
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#1a2235',
-                border: '1px solid rgba(148, 163, 184, 0.2)',
+                backgroundColor: 'var(--bg-card)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: '8px',
                 fontSize: '12px',
+                color: 'var(--text-primary)',
               }}
               formatter={(value) => [`${value}%`, isShipmentMode ? `${shipment.id} Risk` : 'Probability']}
             />
@@ -86,9 +87,9 @@ export default function RiskHorizon({ riskData = [], shipment = null }) {
               type="monotone"
               dataKey="probability"
               stroke={lineColor}
-              strokeWidth={3}
-              dot={{ fill: lineColor, strokeWidth: 2, r: 4 }}
-              activeDot={{ r: 6, fill: '#fff', stroke: lineColor }}
+              strokeWidth={2.5}
+              dot={{ fill: lineColor, strokeWidth: 2, r: 3 }}
+              activeDot={{ r: 5, fill: '#fff', stroke: lineColor }}
               animationDuration={800}
             />
           </LineChart>

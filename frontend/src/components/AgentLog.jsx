@@ -1,8 +1,8 @@
 import React, { useRef, useEffect, useState } from 'react';
 
-export default function AgentLog({ logs = [] }) {
+export default function AgentLog({ logs = [], compact = false, forceExpanded = false }) {
   const logContainerRef = useRef(null);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(!forceExpanded);
   const [unreadCount, setUnreadCount] = useState(0);
   const prevLogCount = useRef(0);
 
@@ -23,7 +23,7 @@ export default function AgentLog({ logs = [] }) {
   }, [logs.length, isCollapsed]);
 
   const handleToggle = () => {
-    if (isCollapsed) setUnreadCount(0); // clear badge on expand
+    if (isCollapsed) setUnreadCount(0);
     setIsCollapsed(prev => !prev);
   };
 
@@ -36,9 +36,70 @@ export default function AgentLog({ logs = [] }) {
     return '';
   };
 
+  // In compact mode: always show collapsed header only (click handled by parent)
+  if (compact) {
+    return (
+      <div className="agent-terminal-compact">
+        <div className="terminal-header-compact">
+          <div className="terminal-dots">
+            <div className="dot red" />
+            <div className="dot yellow" />
+            <div className="dot green" />
+          </div>
+          <span className="terminal-title">Agent Control Logic</span>
+          {unreadCount > 0 && (
+            <span className="terminal-unread">{unreadCount} new</span>
+          )}
+        </div>
+        {logs.length > 0 && (
+          <div className="terminal-preview">
+            {logs.slice(-1).map((log, idx) => {
+              const timeStr = log.timestamp
+                ? new Date(log.timestamp).toLocaleTimeString([], { hour12: false })
+                : '';
+              return (
+                <div key={idx} className="terminal-line">
+                  <span className="t-time">[{timeStr}]</span>
+                  <span className={`t-agent ${agentColor(log.agent)}`}>&lt;{log.agent}&gt;</span>
+                  <span className="t-message">{log.action}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Full/expanded view (for forceExpanded in modal)
+  if (forceExpanded) {
+    return (
+      <div className="agent-terminal-fullview">
+        <div className="terminal-body" ref={logContainerRef}>
+          {logs.length === 0 ? (
+            <span className="cursor-blink">System standing by... No active disruptions.</span>
+          ) : (
+            logs.map((log, idx) => {
+              const timeStr = log.timestamp
+                ? new Date(log.timestamp).toLocaleTimeString([], { hour12: false })
+                : '';
+              return (
+                <div key={idx} className="terminal-line slide-in-bottom">
+                  <span className="t-time">[{timeStr}]</span>
+                  <span className={`t-agent ${agentColor(log.agent)}`}>&lt;{log.agent}&gt;</span>
+                  <span className="t-message">{log.action}</span>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Default collapsible view
   return (
     <div className={`agent-terminal${isCollapsed ? ' collapsed' : ''}`}>
-      {/* ── Terminal Header (always visible, click to toggle) ── */}
       <div className="terminal-header" onClick={handleToggle} style={{ cursor: 'pointer' }}>
         <div className="dot red" />
         <div className="dot yellow" />
@@ -50,7 +111,6 @@ export default function AgentLog({ logs = [] }) {
         <span className="terminal-toggle">{isCollapsed ? '▲' : '▼'}</span>
       </div>
 
-      {/* ── Terminal Body (hidden when collapsed) ── */}
       {!isCollapsed && (
         logs.length === 0 ? (
           <div className="terminal-body empty" ref={logContainerRef}>

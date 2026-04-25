@@ -17,7 +17,9 @@ import {
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const TILE_URL_DARK = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const TILE_URL_LIGHT = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+const TILE_ATTR = '&copy; <a href="https://carto.com/">CARTO</a>';
 
 const NODE_COLORS = {
   factory: '#8b5cf6',
@@ -59,6 +61,16 @@ export default function ShipmentDetail() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [activeTheme, setActiveTheme] = useState(() => localStorage.getItem('nerve_theme') || 'default');
+
+  useEffect(() => {
+    const handleThemeChange = () => setActiveTheme(localStorage.getItem('nerve_theme') || 'default');
+    window.addEventListener('theme_changed', handleThemeChange);
+    return () => window.removeEventListener('theme_changed', handleThemeChange);
+  }, []);
+
+  const isLightMode = activeTheme === 'sakura-pro' || activeTheme === 'orchid-data';
+  const currentTileUrl = isLightMode ? TILE_URL_LIGHT : TILE_URL_DARK;
 
   useEffect(() => {
     setLoading(true);
@@ -170,8 +182,8 @@ export default function ShipmentDetail() {
               attributionControl={false}
               style={{ height: '100%', width: '100%', borderRadius: '12px' }}
             >
-              <TileLayer url={TILE_URL} />
-              <ZoomControl position="bottomleft" />
+              <TileLayer url={currentTileUrl} attribution={TILE_ATTR} />
+              <ZoomControl position="topright" />
               {mapCoords.length > 0 && <FitRouteBounds coords={mapCoords} />}
 
               {/* Past route (green solid) */}
