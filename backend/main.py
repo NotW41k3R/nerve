@@ -167,15 +167,18 @@ async def scan_loop() -> None:
                 # Fire-and-forget: don't block the scan loop
                 asyncio.create_task(_background_weather_fetch())
 
-            # apply simulated weather overrides
+            # apply simulated weather overrides non-destructively
+            import copy
+            eval_results = weather_feed.results.copy()
             for nid, overrides in weather_overrides.items():
-                if nid in weather_feed.results:
-                    nw = weather_feed.results[nid]
+                if nid in eval_results:
+                    nw_copy = copy.copy(eval_results[nid])
                     for param, val in overrides.items():
-                        if hasattr(nw, param):
-                            setattr(nw, param, val)
+                        if hasattr(nw_copy, param):
+                            setattr(nw_copy, param, val)
+                    eval_results[nid] = nw_copy
 
-            alerts = detector.evaluate(weather_feed.results)
+            alerts = detector.evaluate(eval_results)
 
             # Compute dynamic analytics
             risk_scores = compute_node_risk_scores(scg, alerts)

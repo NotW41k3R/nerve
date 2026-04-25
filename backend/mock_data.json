@@ -4,7 +4,10 @@
       "id": "N01",
       "name": "Shanghai Manufacturing Hub",
       "type": "factory",
-      "location": { "lat": 31.2304, "lng": 121.4737 },
+      "location": {
+        "lat": 31.2304,
+        "lng": 121.4737
+      },
       "capacity": 500,
       "processing_time_hrs": 24,
       "current_load": 320,
@@ -15,7 +18,10 @@
       "id": "N02",
       "name": "Shenzhen Electronics Plant",
       "type": "factory",
-      "location": { "lat": 22.5431, "lng": 114.0579 },
+      "location": {
+        "lat": 22.5431,
+        "lng": 114.0579
+      },
       "capacity": 400,
       "processing_time_hrs": 18,
       "current_load": 280,
@@ -26,7 +32,10 @@
       "id": "N03",
       "name": "Mumbai Textile Factory",
       "type": "factory",
-      "location": { "lat": 19.076, "lng": 72.8777 },
+      "location": {
+        "lat": 19.076,
+        "lng": 72.8777
+      },
       "capacity": 350,
       "processing_time_hrs": 20,
       "current_load": 200,
@@ -37,7 +46,10 @@
       "id": "N04",
       "name": "Shanghai Port",
       "type": "port",
-      "location": { "lat": 31.3622, "lng": 121.5838 },
+      "location": {
+        "lat": 31.3622,
+        "lng": 121.5838
+      },
       "capacity": 1000,
       "processing_time_hrs": 12,
       "current_load": 780,
@@ -48,7 +60,10 @@
       "id": "N05",
       "name": "Singapore Port",
       "type": "port",
-      "location": { "lat": 1.2644, "lng": 103.822 },
+      "location": {
+        "lat": 1.2644,
+        "lng": 103.822
+      },
       "capacity": 1200,
       "processing_time_hrs": 8,
       "current_load": 600,
@@ -59,7 +74,10 @@
       "id": "N06",
       "name": "Mumbai Port (JNPT)",
       "type": "port",
-      "location": { "lat": 18.9489, "lng": 72.9518 },
+      "location": {
+        "lat": 18.9489,
+        "lng": 72.9518
+      },
       "capacity": 800,
       "processing_time_hrs": 14,
       "current_load": 550,
@@ -70,7 +88,10 @@
       "id": "N07",
       "name": "Rotterdam Port",
       "type": "port",
-      "location": { "lat": 51.9054, "lng": 4.4661 },
+      "location": {
+        "lat": 51.9054,
+        "lng": 4.4661
+      },
       "capacity": 1500,
       "processing_time_hrs": 10,
       "current_load": 900,
@@ -81,7 +102,10 @@
       "id": "N08",
       "name": "Los Angeles Port",
       "type": "port",
-      "location": { "lat": 33.7405, "lng": -118.2728 },
+      "location": {
+        "lat": 33.7405,
+        "lng": -118.2728
+      },
       "capacity": 1100,
       "processing_time_hrs": 16,
       "current_load": 950,
@@ -92,7 +116,10 @@
       "id": "N09",
       "name": "Dubai Port (Jebel Ali)",
       "type": "port",
-      "location": { "lat": 25.0156, "lng": 55.0801 },
+      "location": {
+        "lat": 25.0156,
+        "lng": 55.0801
+      },
       "capacity": 1000,
       "processing_time_hrs": 8,
       "current_load": 450,
@@ -103,7 +130,10 @@
       "id": "N10",
       "name": "Hamburg Port",
       "type": "port",
-      "location": { "lat": 53.5353, "lng": 9.9631 },
+      "location": {
+        "lat": 53.5353,
+        "lng": 9.9631
+      },
       "capacity": 900,
       "processing_time_hrs": 10,
       "current_load": 520,
@@ -114,7 +144,10 @@
       "id": "N11",
       "name": "Frankfurt Distribution Center",
       "type": "warehouse",
-      "location": { "lat": 50.1109, "lng": 8.6821 },
+      "location": {
+        "lat": 50.1109,
+        "lng": 8.6821
+      },
       "capacity": 600,
       "processing_time_hrs": 6,
       "current_load": 340,
@@ -125,7 +158,10 @@
       "id": "N12",
       "name": "Chicago Warehouse",
       "type": "warehouse",
-      "location": { "lat": 41.8781, "lng": -87.6298 },
+      "location": {
+        "lat": 41.8781,
+        "lng": -87.6298
+      },
       "capacity": 700,
       "processing_time_hrs": 8,
       "current_load": 500,
@@ -136,7 +172,10 @@
       "id": "N13",
       "name": "Dubai Logistics Hub",
       "type": "warehouse",
-      "location": { "lat": 25.2532, "lng": 55.3657 },
+      "location": {
+        "lat": 25.2532,
+        "lng": 55.3657
+      },
       "capacity": 500,
       "processing_time_hrs": 6,
       "current_load": 280,
@@ -147,7 +186,10 @@
       "id": "N14",
       "name": "London Distribution Center",
       "type": "distribution_center",
-      "location": { "lat": 51.5074, "lng": -0.1278 },
+      "location": {
+        "lat": 51.5074,
+        "lng": -0.1278
+      },
       "capacity": 450,
       "processing_time_hrs": 5,
       "current_load": 310,
@@ -158,7 +200,10 @@
       "id": "N15",
       "name": "New York Distribution Center",
       "type": "distribution_center",
-      "location": { "lat": 40.7128, "lng": -74.006 },
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006
+      },
       "capacity": 550,
       "processing_time_hrs": 6,
       "current_load": 420,
@@ -169,7 +214,10 @@
       "id": "N16",
       "name": "Tokyo Retail Hub",
       "type": "retail_hub",
-      "location": { "lat": 35.6762, "lng": 139.6503 },
+      "location": {
+        "lat": 35.6762,
+        "lng": 139.6503
+      },
       "capacity": 300,
       "processing_time_hrs": 4,
       "current_load": 190,
@@ -180,7 +228,10 @@
       "id": "N17",
       "name": "Sydney Warehouse",
       "type": "warehouse",
-      "location": { "lat": -33.8688, "lng": 151.2093 },
+      "location": {
+        "lat": -33.8688,
+        "lng": 151.2093
+      },
       "capacity": 400,
       "processing_time_hrs": 7,
       "current_load": 220,
@@ -189,9 +240,12 @@
     },
     {
       "id": "N18",
-      "name": "São Paulo Distribution Center",
+      "name": "S\u00c3\u00a3o Paulo Distribution Center",
       "type": "distribution_center",
-      "location": { "lat": -23.5505, "lng": -46.6333 },
+      "location": {
+        "lat": -23.5505,
+        "lng": -46.6333
+      },
       "capacity": 350,
       "processing_time_hrs": 8,
       "current_load": 180,
@@ -202,7 +256,10 @@
       "id": "N19",
       "name": "Nairobi Regional Hub",
       "type": "warehouse",
-      "location": { "lat": -1.2921, "lng": 36.8219 },
+      "location": {
+        "lat": -1.2921,
+        "lng": 36.8219
+      },
       "capacity": 250,
       "processing_time_hrs": 10,
       "current_load": 100,
@@ -213,7 +270,10 @@
       "id": "N20",
       "name": "Busan Port",
       "type": "port",
-      "location": { "lat": 35.1796, "lng": 129.0756 },
+      "location": {
+        "lat": 35.1796,
+        "lng": 129.0756
+      },
       "capacity": 950,
       "processing_time_hrs": 9,
       "current_load": 610,
@@ -224,7 +284,10 @@
       "id": "N21",
       "name": "Ningbo Port",
       "type": "port",
-      "location": { "lat": 29.8683, "lng": 121.5439 },
+      "location": {
+        "lat": 29.8683,
+        "lng": 121.5439
+      },
       "capacity": 1000,
       "processing_time_hrs": 12,
       "current_load": 600,
@@ -235,7 +298,10 @@
       "id": "N22",
       "name": "Long Beach Port",
       "type": "port",
-      "location": { "lat": 33.7541, "lng": -118.1928 },
+      "location": {
+        "lat": 33.7541,
+        "lng": -118.1928
+      },
       "capacity": 1050,
       "processing_time_hrs": 14,
       "current_load": 800,
@@ -246,7 +312,10 @@
       "id": "N23",
       "name": "Antwerp Port",
       "type": "port",
-      "location": { "lat": 51.2194, "lng": 4.4025 },
+      "location": {
+        "lat": 51.2194,
+        "lng": 4.4025
+      },
       "capacity": 1200,
       "processing_time_hrs": 10,
       "current_load": 750,
@@ -257,7 +326,10 @@
       "id": "N24",
       "name": "Hong Kong Port",
       "type": "port",
-      "location": { "lat": 22.3193, "lng": 114.1694 },
+      "location": {
+        "lat": 22.3193,
+        "lng": 114.1694
+      },
       "capacity": 1100,
       "processing_time_hrs": 11,
       "current_load": 650,
@@ -265,7 +337,6 @@
       "risk_level": "low"
     }
   ],
-
   "routes": [
     {
       "id": "R01",
@@ -752,7 +823,6 @@
       "status": "active"
     }
   ],
-
   "shipments": [
     {
       "id": "S001",
@@ -763,8 +833,18 @@
       "priority": "high",
       "cargo_type": "electronics",
       "weight_kg": 12000,
-      "route_taken": ["N01", "N04", "N05"],
-      "planned_route": ["N01", "N04", "N05", "N07", "N14"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N05"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N07",
+        "N14"
+      ],
       "departure_time": "2026-04-20T08:00:00Z",
       "estimated_arrival": "2026-05-12T18:00:00Z",
       "disruptions": []
@@ -778,12 +858,25 @@
       "priority": "high",
       "cargo_type": "electronics",
       "weight_kg": 8500,
-      "route_taken": ["N02", "N04"],
-      "planned_route": ["N02", "N04", "N08", "N12"],
+      "route_taken": [
+        "N02",
+        "N04"
+      ],
+      "planned_route": [
+        "N02",
+        "N04",
+        "N08",
+        "N12"
+      ],
       "departure_time": "2026-04-18T10:00:00Z",
       "estimated_arrival": "2026-05-06T14:00:00Z",
       "disruptions": [
-        { "type": "port_congestion", "node": "N04", "delay_hrs": 36, "description": "Heavy vessel traffic at Shanghai Port" }
+        {
+          "type": "port_congestion",
+          "node": "N04",
+          "delay_hrs": 36,
+          "description": "Heavy vessel traffic at Shanghai Port"
+        }
       ]
     },
     {
@@ -795,8 +888,16 @@
       "priority": "medium",
       "cargo_type": "textiles",
       "weight_kg": 15000,
-      "route_taken": ["N03", "N06"],
-      "planned_route": ["N03", "N06", "N09", "N13"],
+      "route_taken": [
+        "N03",
+        "N06"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N09",
+        "N13"
+      ],
       "departure_time": "2026-04-19T06:00:00Z",
       "estimated_arrival": "2026-04-26T12:00:00Z",
       "disruptions": []
@@ -810,8 +911,17 @@
       "priority": "medium",
       "cargo_type": "consumer_goods",
       "weight_kg": 9200,
-      "route_taken": ["N01", "N04", "N20"],
-      "planned_route": ["N01", "N04", "N20", "N16"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N20"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N20",
+        "N16"
+      ],
       "departure_time": "2026-04-17T12:00:00Z",
       "estimated_arrival": "2026-04-28T08:00:00Z",
       "disruptions": []
@@ -825,12 +935,26 @@
       "priority": "critical",
       "cargo_type": "medical_supplies",
       "weight_kg": 3200,
-      "route_taken": ["N02", "N04", "N08"],
-      "planned_route": ["N02", "N04", "N08", "N15"],
+      "route_taken": [
+        "N02",
+        "N04",
+        "N08"
+      ],
+      "planned_route": [
+        "N02",
+        "N04",
+        "N08",
+        "N15"
+      ],
       "departure_time": "2026-04-10T14:00:00Z",
       "estimated_arrival": "2026-05-02T10:00:00Z",
       "disruptions": [
-        { "type": "port_congestion", "node": "N08", "delay_hrs": 48, "description": "LA port congestion — labor shortage" }
+        {
+          "type": "port_congestion",
+          "node": "N08",
+          "delay_hrs": 48,
+          "description": "LA port congestion \u00e2\u20ac\u201d labor shortage"
+        }
       ]
     },
     {
@@ -842,8 +966,17 @@
       "priority": "low",
       "cargo_type": "textiles",
       "weight_kg": 18000,
-      "route_taken": ["N03", "N06", "N07"],
-      "planned_route": ["N03", "N06", "N07", "N14"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N07"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N07",
+        "N14"
+      ],
       "departure_time": "2026-04-05T08:00:00Z",
       "estimated_arrival": "2026-04-26T20:00:00Z",
       "disruptions": []
@@ -857,12 +990,25 @@
       "priority": "high",
       "cargo_type": "machinery",
       "weight_kg": 25000,
-      "route_taken": ["N01", "N04"],
-      "planned_route": ["N01", "N04", "N07", "N11"],
+      "route_taken": [
+        "N01",
+        "N04"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N07",
+        "N11"
+      ],
       "departure_time": "2026-04-22T06:00:00Z",
       "estimated_arrival": "2026-05-20T12:00:00Z",
       "disruptions": [
-        { "type": "weather", "node": "N04", "delay_hrs": 24, "description": "Typhoon warning in East China Sea" }
+        {
+          "type": "weather",
+          "node": "N04",
+          "delay_hrs": 24,
+          "description": "Typhoon warning in East China Sea"
+        }
       ]
     },
     {
@@ -874,8 +1020,15 @@
       "priority": "medium",
       "cargo_type": "electronics",
       "weight_kg": 6100,
-      "route_taken": ["N02", "N05"],
-      "planned_route": ["N02", "N05", "N17"],
+      "route_taken": [
+        "N02",
+        "N05"
+      ],
+      "planned_route": [
+        "N02",
+        "N05",
+        "N17"
+      ],
       "departure_time": "2026-04-15T10:00:00Z",
       "estimated_arrival": "2026-05-01T16:00:00Z",
       "disruptions": []
@@ -889,8 +1042,17 @@
       "priority": "high",
       "cargo_type": "pharmaceuticals",
       "weight_kg": 2800,
-      "route_taken": ["N03", "N06", "N09"],
-      "planned_route": ["N03", "N06", "N09", "N19"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N09"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N09",
+        "N19"
+      ],
       "departure_time": "2026-04-14T08:00:00Z",
       "estimated_arrival": "2026-05-05T20:00:00Z",
       "disruptions": []
@@ -904,8 +1066,15 @@
       "priority": "medium",
       "cargo_type": "automotive_parts",
       "weight_kg": 14000,
-      "route_taken": ["N01"],
-      "planned_route": ["N01", "N04", "N08", "N15"],
+      "route_taken": [
+        "N01"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N08",
+        "N15"
+      ],
       "departure_time": "2026-04-24T08:00:00Z",
       "estimated_arrival": "2026-05-15T14:00:00Z",
       "disruptions": []
@@ -919,8 +1088,20 @@
       "priority": "low",
       "cargo_type": "consumer_goods",
       "weight_kg": 7500,
-      "route_taken": ["N02", "N04", "N05", "N07", "N14"],
-      "planned_route": ["N02", "N04", "N05", "N07", "N14"],
+      "route_taken": [
+        "N02",
+        "N04",
+        "N05",
+        "N07",
+        "N14"
+      ],
+      "planned_route": [
+        "N02",
+        "N04",
+        "N05",
+        "N07",
+        "N14"
+      ],
       "departure_time": "2026-03-28T10:00:00Z",
       "estimated_arrival": "2026-04-22T18:00:00Z",
       "disruptions": []
@@ -934,8 +1115,18 @@
       "priority": "medium",
       "cargo_type": "textiles",
       "weight_kg": 11000,
-      "route_taken": ["N03", "N06", "N07", "N11"],
-      "planned_route": ["N03", "N06", "N07", "N11"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N07",
+        "N11"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N07",
+        "N11"
+      ],
       "departure_time": "2026-03-25T06:00:00Z",
       "estimated_arrival": "2026-04-20T10:00:00Z",
       "disruptions": []
@@ -949,12 +1140,26 @@
       "priority": "high",
       "cargo_type": "electronics",
       "weight_kg": 5800,
-      "route_taken": ["N01", "N04", "N08"],
-      "planned_route": ["N01", "N04", "N08", "N12"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N08"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N08",
+        "N12"
+      ],
       "departure_time": "2026-04-08T12:00:00Z",
       "estimated_arrival": "2026-05-03T20:00:00Z",
       "disruptions": [
-        { "type": "port_congestion", "node": "N08", "delay_hrs": 30, "description": "Extended customs inspection at LA Port" }
+        {
+          "type": "port_congestion",
+          "node": "N08",
+          "delay_hrs": 30,
+          "description": "Extended customs inspection at LA Port"
+        }
       ]
     },
     {
@@ -966,8 +1171,19 @@
       "priority": "medium",
       "cargo_type": "machinery",
       "weight_kg": 22000,
-      "route_taken": ["N01", "N04", "N05"],
-      "planned_route": ["N01", "N04", "N05", "N07", "N14", "N18"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N05"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N07",
+        "N14",
+        "N18"
+      ],
       "departure_time": "2026-04-12T08:00:00Z",
       "estimated_arrival": "2026-05-18T12:00:00Z",
       "disruptions": []
@@ -981,12 +1197,27 @@
       "priority": "low",
       "cargo_type": "raw_materials",
       "weight_kg": 30000,
-      "route_taken": ["N03", "N06"],
-      "planned_route": ["N03", "N06", "N05", "N04", "N20", "N16"],
+      "route_taken": [
+        "N03",
+        "N06"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N05",
+        "N04",
+        "N20",
+        "N16"
+      ],
       "departure_time": "2026-04-20T10:00:00Z",
       "estimated_arrival": "2026-05-22T08:00:00Z",
       "disruptions": [
-        { "type": "operational", "node": "N06", "delay_hrs": 18, "description": "Crane malfunction at JNPT port" }
+        {
+          "type": "operational",
+          "node": "N06",
+          "delay_hrs": 18,
+          "description": "Crane malfunction at JNPT port"
+        }
       ]
     },
     {
@@ -998,8 +1229,19 @@
       "priority": "high",
       "cargo_type": "electronics",
       "weight_kg": 4800,
-      "route_taken": ["N02", "N04", "N05", "N07"],
-      "planned_route": ["N02", "N04", "N05", "N07", "N11"],
+      "route_taken": [
+        "N02",
+        "N04",
+        "N05",
+        "N07"
+      ],
+      "planned_route": [
+        "N02",
+        "N04",
+        "N05",
+        "N07",
+        "N11"
+      ],
       "departure_time": "2026-04-02T14:00:00Z",
       "estimated_arrival": "2026-04-28T10:00:00Z",
       "disruptions": []
@@ -1013,8 +1255,19 @@
       "priority": "medium",
       "cargo_type": "consumer_goods",
       "weight_kg": 7000,
-      "route_taken": ["N01", "N04", "N05", "N09"],
-      "planned_route": ["N01", "N04", "N05", "N09", "N13"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N05",
+        "N09"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N09",
+        "N13"
+      ],
       "departure_time": "2026-04-06T08:00:00Z",
       "estimated_arrival": "2026-04-28T14:00:00Z",
       "disruptions": []
@@ -1028,8 +1281,16 @@
       "priority": "critical",
       "cargo_type": "medical_supplies",
       "weight_kg": 1500,
-      "route_taken": ["N03"],
-      "planned_route": ["N03", "N06", "N09", "N13", "N19"],
+      "route_taken": [
+        "N03"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N09",
+        "N13",
+        "N19"
+      ],
       "departure_time": "2026-04-24T14:00:00Z",
       "estimated_arrival": "2026-05-20T08:00:00Z",
       "disruptions": []
@@ -1043,8 +1304,17 @@
       "priority": "medium",
       "cargo_type": "electronics",
       "weight_kg": 5500,
-      "route_taken": ["N02", "N04", "N20"],
-      "planned_route": ["N02", "N04", "N20", "N16"],
+      "route_taken": [
+        "N02",
+        "N04",
+        "N20"
+      ],
+      "planned_route": [
+        "N02",
+        "N04",
+        "N20",
+        "N16"
+      ],
       "departure_time": "2026-04-16T12:00:00Z",
       "estimated_arrival": "2026-04-30T06:00:00Z",
       "disruptions": []
@@ -1058,12 +1328,26 @@
       "priority": "low",
       "cargo_type": "furniture",
       "weight_kg": 20000,
-      "route_taken": ["N01", "N04", "N05"],
-      "planned_route": ["N01", "N04", "N05", "N17"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N05"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N17"
+      ],
       "departure_time": "2026-04-11T06:00:00Z",
       "estimated_arrival": "2026-05-04T16:00:00Z",
       "disruptions": [
-        { "type": "weather", "node": "N05", "delay_hrs": 20, "description": "Monsoon delays near Strait of Malacca" }
+        {
+          "type": "weather",
+          "node": "N05",
+          "delay_hrs": 20,
+          "description": "Monsoon delays near Strait of Malacca"
+        }
       ]
     },
     {
@@ -1075,8 +1359,17 @@
       "priority": "medium",
       "cargo_type": "textiles",
       "weight_kg": 13000,
-      "route_taken": ["N03", "N06", "N05"],
-      "planned_route": ["N03", "N06", "N05", "N17"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N05"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N05",
+        "N17"
+      ],
       "departure_time": "2026-04-13T08:00:00Z",
       "estimated_arrival": "2026-05-06T12:00:00Z",
       "disruptions": []
@@ -1090,12 +1383,28 @@
       "priority": "high",
       "cargo_type": "pharmaceuticals",
       "weight_kg": 2200,
-      "route_taken": ["N01", "N04", "N05", "N09"],
-      "planned_route": ["N01", "N04", "N05", "N09", "N19"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N05",
+        "N09"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N09",
+        "N19"
+      ],
       "departure_time": "2026-04-07T10:00:00Z",
       "estimated_arrival": "2026-05-08T18:00:00Z",
       "disruptions": [
-        { "type": "security", "node": "N19", "delay_hrs": 72, "description": "Security checkpoint delays at Nairobi hub" }
+        {
+          "type": "security",
+          "node": "N19",
+          "delay_hrs": 72,
+          "description": "Security checkpoint delays at Nairobi hub"
+        }
       ]
     },
     {
@@ -1107,8 +1416,19 @@
       "priority": "medium",
       "cargo_type": "electronics",
       "weight_kg": 4200,
-      "route_taken": ["N02", "N04", "N08", "N15"],
-      "planned_route": ["N02", "N04", "N08", "N15", "N18"],
+      "route_taken": [
+        "N02",
+        "N04",
+        "N08",
+        "N15"
+      ],
+      "planned_route": [
+        "N02",
+        "N04",
+        "N08",
+        "N15",
+        "N18"
+      ],
       "departure_time": "2026-03-30T12:00:00Z",
       "estimated_arrival": "2026-04-30T20:00:00Z",
       "disruptions": []
@@ -1122,8 +1442,20 @@
       "priority": "high",
       "cargo_type": "automotive_parts",
       "weight_kg": 16000,
-      "route_taken": ["N01", "N04", "N05", "N07", "N14"],
-      "planned_route": ["N01", "N04", "N05", "N07", "N14"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N05",
+        "N07",
+        "N14"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N07",
+        "N14"
+      ],
       "departure_time": "2026-03-20T08:00:00Z",
       "estimated_arrival": "2026-04-18T14:00:00Z",
       "disruptions": []
@@ -1137,8 +1469,19 @@
       "priority": "low",
       "cargo_type": "raw_materials",
       "weight_kg": 28000,
-      "route_taken": ["N03", "N06", "N05", "N08"],
-      "planned_route": ["N03", "N06", "N05", "N08", "N12"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N05",
+        "N08"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N05",
+        "N08",
+        "N12"
+      ],
       "departure_time": "2026-04-01T06:00:00Z",
       "estimated_arrival": "2026-05-10T10:00:00Z",
       "disruptions": []
@@ -1152,8 +1495,18 @@
       "priority": "medium",
       "cargo_type": "consumer_goods",
       "weight_kg": 6800,
-      "route_taken": ["N01", "N04", "N20", "N16"],
-      "planned_route": ["N01", "N04", "N20", "N16"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N20",
+        "N16"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N20",
+        "N16"
+      ],
       "departure_time": "2026-03-22T10:00:00Z",
       "estimated_arrival": "2026-04-10T08:00:00Z",
       "disruptions": []
@@ -1167,12 +1520,25 @@
       "priority": "medium",
       "cargo_type": "electronics",
       "weight_kg": 3900,
-      "route_taken": ["N02", "N05"],
-      "planned_route": ["N02", "N05", "N09", "N13"],
+      "route_taken": [
+        "N02",
+        "N05"
+      ],
+      "planned_route": [
+        "N02",
+        "N05",
+        "N09",
+        "N13"
+      ],
       "departure_time": "2026-04-18T14:00:00Z",
       "estimated_arrival": "2026-05-07T12:00:00Z",
       "disruptions": [
-        { "type": "weather", "node": "N05", "delay_hrs": 16, "description": "Tropical storm in South China Sea affecting Singapore routes" }
+        {
+          "type": "weather",
+          "node": "N05",
+          "delay_hrs": 16,
+          "description": "Tropical storm in South China Sea affecting Singapore routes"
+        }
       ]
     },
     {
@@ -1184,8 +1550,16 @@
       "priority": "high",
       "cargo_type": "pharmaceuticals",
       "weight_kg": 1800,
-      "route_taken": ["N03", "N06"],
-      "planned_route": ["N03", "N06", "N07", "N14"],
+      "route_taken": [
+        "N03",
+        "N06"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N07",
+        "N14"
+      ],
       "departure_time": "2026-04-22T08:00:00Z",
       "estimated_arrival": "2026-05-10T16:00:00Z",
       "disruptions": []
@@ -1199,12 +1573,25 @@
       "priority": "critical",
       "cargo_type": "medical_supplies",
       "weight_kg": 2500,
-      "route_taken": ["N01", "N04"],
-      "planned_route": ["N01", "N04", "N08", "N12"],
+      "route_taken": [
+        "N01",
+        "N04"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N08",
+        "N12"
+      ],
       "departure_time": "2026-04-21T16:00:00Z",
       "estimated_arrival": "2026-05-08T12:00:00Z",
       "disruptions": [
-        { "type": "port_congestion", "node": "N04", "delay_hrs": 40, "description": "Shanghai Port berth shortage and vessel queue" }
+        {
+          "type": "port_congestion",
+          "node": "N04",
+          "delay_hrs": 40,
+          "description": "Shanghai Port berth shortage and vessel queue"
+        }
       ]
     },
     {
@@ -1216,8 +1603,19 @@
       "priority": "high",
       "cargo_type": "electronics",
       "weight_kg": 3100,
-      "route_taken": ["N02", "N05", "N09", "N13"],
-      "planned_route": ["N02", "N05", "N09", "N13", "N19"],
+      "route_taken": [
+        "N02",
+        "N05",
+        "N09",
+        "N13"
+      ],
+      "planned_route": [
+        "N02",
+        "N05",
+        "N09",
+        "N13",
+        "N19"
+      ],
       "departure_time": "2026-04-04T10:00:00Z",
       "estimated_arrival": "2026-05-02T14:00:00Z",
       "disruptions": []
@@ -1231,8 +1629,18 @@
       "priority": "medium",
       "cargo_type": "machinery",
       "weight_kg": 19000,
-      "route_taken": ["N01", "N04", "N07", "N11"],
-      "planned_route": ["N01", "N04", "N07", "N11"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N07",
+        "N11"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N07",
+        "N11"
+      ],
       "departure_time": "2026-03-15T08:00:00Z",
       "estimated_arrival": "2026-04-16T10:00:00Z",
       "disruptions": []
@@ -1246,8 +1654,18 @@
       "priority": "low",
       "cargo_type": "textiles",
       "weight_kg": 10500,
-      "route_taken": ["N03", "N06", "N07"],
-      "planned_route": ["N03", "N06", "N07", "N14", "N18"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N07"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N07",
+        "N14",
+        "N18"
+      ],
       "departure_time": "2026-04-03T06:00:00Z",
       "estimated_arrival": "2026-05-12T08:00:00Z",
       "disruptions": []
@@ -1261,8 +1679,18 @@
       "priority": "high",
       "cargo_type": "electronics",
       "weight_kg": 7200,
-      "route_taken": ["N02", "N04", "N08", "N12"],
-      "planned_route": ["N02", "N04", "N08", "N12"],
+      "route_taken": [
+        "N02",
+        "N04",
+        "N08",
+        "N12"
+      ],
+      "planned_route": [
+        "N02",
+        "N04",
+        "N08",
+        "N12"
+      ],
       "departure_time": "2026-03-18T14:00:00Z",
       "estimated_arrival": "2026-04-15T16:00:00Z",
       "disruptions": []
@@ -1276,8 +1704,16 @@
       "priority": "medium",
       "cargo_type": "consumer_goods",
       "weight_kg": 8800,
-      "route_taken": ["N01", "N04"],
-      "planned_route": ["N01", "N04", "N05", "N17"],
+      "route_taken": [
+        "N01",
+        "N04"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N17"
+      ],
       "departure_time": "2026-04-23T08:00:00Z",
       "estimated_arrival": "2026-05-14T12:00:00Z",
       "disruptions": []
@@ -1291,12 +1727,28 @@
       "priority": "medium",
       "cargo_type": "raw_materials",
       "weight_kg": 24000,
-      "route_taken": ["N03", "N06", "N05", "N08"],
-      "planned_route": ["N03", "N06", "N05", "N08", "N15"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N05",
+        "N08"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N05",
+        "N08",
+        "N15"
+      ],
       "departure_time": "2026-04-03T12:00:00Z",
       "estimated_arrival": "2026-05-12T18:00:00Z",
       "disruptions": [
-        { "type": "port_congestion", "node": "N08", "delay_hrs": 24, "description": "Rail yard bottleneck at LA Port intermodal facility" }
+        {
+          "type": "port_congestion",
+          "node": "N08",
+          "delay_hrs": 24,
+          "description": "Rail yard bottleneck at LA Port intermodal facility"
+        }
       ]
     },
     {
@@ -1308,8 +1760,20 @@
       "priority": "low",
       "cargo_type": "furniture",
       "weight_kg": 16000,
-      "route_taken": ["N01", "N04", "N05", "N09", "N13"],
-      "planned_route": ["N01", "N04", "N05", "N09", "N13"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N05",
+        "N09",
+        "N13"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N09",
+        "N13"
+      ],
       "departure_time": "2026-03-10T06:00:00Z",
       "estimated_arrival": "2026-04-12T08:00:00Z",
       "disruptions": []
@@ -1323,8 +1787,16 @@
       "priority": "high",
       "cargo_type": "electronics",
       "weight_kg": 4500,
-      "route_taken": ["N02", "N05"],
-      "planned_route": ["N02", "N05", "N07", "N14"],
+      "route_taken": [
+        "N02",
+        "N05"
+      ],
+      "planned_route": [
+        "N02",
+        "N05",
+        "N07",
+        "N14"
+      ],
       "departure_time": "2026-04-19T10:00:00Z",
       "estimated_arrival": "2026-05-14T14:00:00Z",
       "disruptions": []
@@ -1338,12 +1810,26 @@
       "priority": "medium",
       "cargo_type": "textiles",
       "weight_kg": 12500,
-      "route_taken": ["N03", "N06"],
-      "planned_route": ["N03", "N06", "N05", "N08", "N12"],
+      "route_taken": [
+        "N03",
+        "N06"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N05",
+        "N08",
+        "N12"
+      ],
       "departure_time": "2026-04-21T08:00:00Z",
       "estimated_arrival": "2026-05-20T10:00:00Z",
       "disruptions": [
-        { "type": "operational", "node": "N06", "delay_hrs": 12, "description": "Documentation processing delays at JNPT" }
+        {
+          "type": "operational",
+          "node": "N06",
+          "delay_hrs": 12,
+          "description": "Documentation processing delays at JNPT"
+        }
       ]
     },
     {
@@ -1355,8 +1841,17 @@
       "priority": "high",
       "cargo_type": "automotive_parts",
       "weight_kg": 17500,
-      "route_taken": ["N01", "N04", "N08"],
-      "planned_route": ["N01", "N04", "N08", "N15"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N08"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N08",
+        "N15"
+      ],
       "departure_time": "2026-04-05T14:00:00Z",
       "estimated_arrival": "2026-05-01T08:00:00Z",
       "disruptions": []
@@ -1370,8 +1865,16 @@
       "priority": "medium",
       "cargo_type": "consumer_goods",
       "weight_kg": 6300,
-      "route_taken": ["N02", "N05", "N17"],
-      "planned_route": ["N02", "N05", "N17"],
+      "route_taken": [
+        "N02",
+        "N05",
+        "N17"
+      ],
+      "planned_route": [
+        "N02",
+        "N05",
+        "N17"
+      ],
       "departure_time": "2026-03-25T10:00:00Z",
       "estimated_arrival": "2026-04-17T14:00:00Z",
       "disruptions": []
@@ -1385,8 +1888,18 @@
       "priority": "low",
       "cargo_type": "raw_materials",
       "weight_kg": 26000,
-      "route_taken": ["N03", "N06", "N09"],
-      "planned_route": ["N03", "N06", "N09", "N13", "N19"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N09"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N09",
+        "N13",
+        "N19"
+      ],
       "departure_time": "2026-04-10T06:00:00Z",
       "estimated_arrival": "2026-05-08T12:00:00Z",
       "disruptions": []
@@ -1400,12 +1913,29 @@
       "priority": "medium",
       "cargo_type": "machinery",
       "weight_kg": 21000,
-      "route_taken": ["N01", "N04", "N05", "N07"],
-      "planned_route": ["N01", "N04", "N05", "N07", "N14", "N18"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N05",
+        "N07"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N07",
+        "N14",
+        "N18"
+      ],
       "departure_time": "2026-04-01T08:00:00Z",
       "estimated_arrival": "2026-05-15T10:00:00Z",
       "disruptions": [
-        { "type": "weather", "node": "N07", "delay_hrs": 14, "description": "North Sea storm affecting Rotterdam port operations" }
+        {
+          "type": "weather",
+          "node": "N07",
+          "delay_hrs": 14,
+          "description": "North Sea storm affecting Rotterdam port operations"
+        }
       ]
     },
     {
@@ -1417,8 +1947,15 @@
       "priority": "high",
       "cargo_type": "electronics",
       "weight_kg": 5200,
-      "route_taken": ["N02"],
-      "planned_route": ["N02", "N04", "N08", "N15"],
+      "route_taken": [
+        "N02"
+      ],
+      "planned_route": [
+        "N02",
+        "N04",
+        "N08",
+        "N15"
+      ],
       "departure_time": "2026-04-24T12:00:00Z",
       "estimated_arrival": "2026-05-16T18:00:00Z",
       "disruptions": []
@@ -1432,8 +1969,19 @@
       "priority": "medium",
       "cargo_type": "textiles",
       "weight_kg": 9800,
-      "route_taken": ["N03", "N06", "N05"],
-      "planned_route": ["N03", "N06", "N05", "N04", "N20", "N16"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N05"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N05",
+        "N04",
+        "N20",
+        "N16"
+      ],
       "departure_time": "2026-04-09T08:00:00Z",
       "estimated_arrival": "2026-05-08T06:00:00Z",
       "disruptions": []
@@ -1447,8 +1995,19 @@
       "priority": "critical",
       "cargo_type": "medical_supplies",
       "weight_kg": 1200,
-      "route_taken": ["N01", "N04", "N07", "N10"],
-      "planned_route": ["N01", "N04", "N07", "N10", "N14"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N07",
+        "N10"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N07",
+        "N10",
+        "N14"
+      ],
       "departure_time": "2026-03-28T06:00:00Z",
       "estimated_arrival": "2026-04-26T14:00:00Z",
       "disruptions": []
@@ -1462,12 +2021,25 @@
       "priority": "medium",
       "cargo_type": "consumer_goods",
       "weight_kg": 8100,
-      "route_taken": ["N02", "N04"],
-      "planned_route": ["N02", "N04", "N07", "N11"],
+      "route_taken": [
+        "N02",
+        "N04"
+      ],
+      "planned_route": [
+        "N02",
+        "N04",
+        "N07",
+        "N11"
+      ],
       "departure_time": "2026-04-20T14:00:00Z",
       "estimated_arrival": "2026-05-18T08:00:00Z",
       "disruptions": [
-        { "type": "port_congestion", "node": "N04", "delay_hrs": 28, "description": "Container yard overflow at Shanghai Port" }
+        {
+          "type": "port_congestion",
+          "node": "N04",
+          "delay_hrs": 28,
+          "description": "Container yard overflow at Shanghai Port"
+        }
       ]
     },
     {
@@ -1479,8 +2051,18 @@
       "priority": "high",
       "cargo_type": "pharmaceuticals",
       "weight_kg": 1600,
-      "route_taken": ["N03", "N06", "N09", "N13"],
-      "planned_route": ["N03", "N06", "N09", "N13"],
+      "route_taken": [
+        "N03",
+        "N06",
+        "N09",
+        "N13"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N09",
+        "N13"
+      ],
       "departure_time": "2026-03-20T10:00:00Z",
       "estimated_arrival": "2026-04-08T12:00:00Z",
       "disruptions": []
@@ -1494,8 +2076,18 @@
       "priority": "low",
       "cargo_type": "furniture",
       "weight_kg": 18500,
-      "route_taken": ["N01", "N04", "N20"],
-      "planned_route": ["N01", "N04", "N20", "N08", "N12"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N20"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N20",
+        "N08",
+        "N12"
+      ],
       "departure_time": "2026-04-15T06:00:00Z",
       "estimated_arrival": "2026-05-18T16:00:00Z",
       "disruptions": []
@@ -1509,12 +2101,26 @@
       "priority": "critical",
       "cargo_type": "medical_supplies",
       "weight_kg": 900,
-      "route_taken": ["N02", "N05", "N09"],
-      "planned_route": ["N02", "N05", "N09", "N19"],
+      "route_taken": [
+        "N02",
+        "N05",
+        "N09"
+      ],
+      "planned_route": [
+        "N02",
+        "N05",
+        "N09",
+        "N19"
+      ],
       "departure_time": "2026-04-14T14:00:00Z",
       "estimated_arrival": "2026-05-06T10:00:00Z",
       "disruptions": [
-        { "type": "security", "node": "N19", "delay_hrs": 48, "description": "Political unrest causing border checkpoint delays near Nairobi" }
+        {
+          "type": "security",
+          "node": "N19",
+          "delay_hrs": 48,
+          "description": "Political unrest causing border checkpoint delays near Nairobi"
+        }
       ]
     },
     {
@@ -1526,10 +2132,348 @@
       "priority": "high",
       "cargo_type": "electronics",
       "weight_kg": 6500,
-      "route_taken": ["N01", "N04", "N05"],
-      "planned_route": ["N01", "N04", "N05", "N08", "N15"],
+      "route_taken": [
+        "N01",
+        "N04",
+        "N05"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N05",
+        "N08",
+        "N15"
+      ],
       "departure_time": "2026-04-17T08:00:00Z",
       "estimated_arrival": "2026-05-14T20:00:00Z",
+      "disruptions": []
+    },
+    {
+      "id": "S051",
+      "origin": "N04",
+      "destination": "N12",
+      "current_node": "N08",
+      "status": "in_transit",
+      "priority": "medium",
+      "cargo_type": "machinery",
+      "weight_kg": 18535,
+      "route_taken": [
+        "N04",
+        "N08"
+      ],
+      "planned_route": [
+        "N04",
+        "N08",
+        "N12"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S052",
+      "origin": "N01",
+      "destination": "N20",
+      "current_node": "N04",
+      "status": "in_transit",
+      "priority": "high",
+      "cargo_type": "consumer_goods",
+      "weight_kg": 18188,
+      "route_taken": [
+        "N01",
+        "N04"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N20"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S053",
+      "origin": "N03",
+      "destination": "N13",
+      "current_node": "N03",
+      "status": "in_transit",
+      "priority": "medium",
+      "cargo_type": "pharmaceuticals",
+      "weight_kg": 4061,
+      "route_taken": [
+        "N03"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N09",
+        "N13"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S054",
+      "origin": "N06",
+      "destination": "N13",
+      "current_node": "N09",
+      "status": "in_transit",
+      "priority": "medium",
+      "cargo_type": "electronics",
+      "weight_kg": 24741,
+      "route_taken": [
+        "N06",
+        "N09"
+      ],
+      "planned_route": [
+        "N06",
+        "N09",
+        "N13"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S055",
+      "origin": "N21",
+      "destination": "N10",
+      "current_node": "N21",
+      "status": "in_transit",
+      "priority": "high",
+      "cargo_type": "consumer_goods",
+      "weight_kg": 17784,
+      "route_taken": [
+        "N21"
+      ],
+      "planned_route": [
+        "N21",
+        "N07",
+        "N10"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S056",
+      "origin": "N03",
+      "destination": "N23",
+      "current_node": "N03",
+      "status": "in_transit",
+      "priority": "high",
+      "cargo_type": "pharmaceuticals",
+      "weight_kg": 13064,
+      "route_taken": [
+        "N03"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N05",
+        "N23"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S057",
+      "origin": "N01",
+      "destination": "N20",
+      "current_node": "N01",
+      "status": "in_transit",
+      "priority": "critical",
+      "cargo_type": "pharmaceuticals",
+      "weight_kg": 12678,
+      "route_taken": [
+        "N01"
+      ],
+      "planned_route": [
+        "N01",
+        "N04",
+        "N20"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S058",
+      "origin": "N06",
+      "destination": "N10",
+      "current_node": "N07",
+      "status": "in_transit",
+      "priority": "medium",
+      "cargo_type": "machinery",
+      "weight_kg": 6378,
+      "route_taken": [
+        "N06",
+        "N07"
+      ],
+      "planned_route": [
+        "N06",
+        "N07",
+        "N10"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S059",
+      "origin": "N06",
+      "destination": "N13",
+      "current_node": "N09",
+      "status": "in_transit",
+      "priority": "medium",
+      "cargo_type": "machinery",
+      "weight_kg": 2416,
+      "route_taken": [
+        "N06",
+        "N09"
+      ],
+      "planned_route": [
+        "N06",
+        "N09",
+        "N13"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S060",
+      "origin": "N05",
+      "destination": "N12",
+      "current_node": "N08",
+      "status": "in_transit",
+      "priority": "high",
+      "cargo_type": "consumer_goods",
+      "weight_kg": 22614,
+      "route_taken": [
+        "N05",
+        "N08"
+      ],
+      "planned_route": [
+        "N05",
+        "N08",
+        "N12"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S061",
+      "origin": "N03",
+      "destination": "N08",
+      "current_node": "N03",
+      "status": "in_transit",
+      "priority": "high",
+      "cargo_type": "electronics",
+      "weight_kg": 17462,
+      "route_taken": [
+        "N03"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N05",
+        "N08"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S062",
+      "origin": "N06",
+      "destination": "N13",
+      "current_node": "N09",
+      "status": "in_transit",
+      "priority": "medium",
+      "cargo_type": "electronics",
+      "weight_kg": 11763,
+      "route_taken": [
+        "N06",
+        "N09"
+      ],
+      "planned_route": [
+        "N06",
+        "N09",
+        "N13"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S063",
+      "origin": "N03",
+      "destination": "N12",
+      "current_node": "N03",
+      "status": "in_transit",
+      "priority": "critical",
+      "cargo_type": "consumer_goods",
+      "weight_kg": 6005,
+      "route_taken": [
+        "N03"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N05",
+        "N08",
+        "N12"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S064",
+      "origin": "N05",
+      "destination": "N10",
+      "current_node": "N05",
+      "status": "in_transit",
+      "priority": "high",
+      "cargo_type": "pharmaceuticals",
+      "weight_kg": 15757,
+      "route_taken": [
+        "N05"
+      ],
+      "planned_route": [
+        "N05",
+        "N07",
+        "N10"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
+      "disruptions": []
+    },
+    {
+      "id": "S065",
+      "origin": "N03",
+      "destination": "N09",
+      "current_node": "N06",
+      "status": "in_transit",
+      "priority": "high",
+      "cargo_type": "machinery",
+      "weight_kg": 8531,
+      "route_taken": [
+        "N03",
+        "N06"
+      ],
+      "planned_route": [
+        "N03",
+        "N06",
+        "N09"
+      ],
+      "departure_time": "2026-04-23T06:31:41Z",
+      "estimated_arrival": "2026-04-30T06:31:41Z",
       "disruptions": []
     }
   ]

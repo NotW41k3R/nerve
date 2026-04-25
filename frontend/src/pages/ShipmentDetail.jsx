@@ -216,7 +216,7 @@ export default function ShipmentDetail() {
                   >
                     <Popup>
                       <div className="node-popup">
-                        <h3>{n.name}</h3>
+                        <h3>{n.id} — {n.name}</h3>
                         <div className="popup-type">{n.type?.replace('_', ' ')}</div>
                         <div className="popup-row"><span>Status</span><span>{n.status}</span></div>
                         <div className="popup-row"><span>Risk</span><span>{n.risk_level}</span></div>
@@ -246,7 +246,7 @@ export default function ShipmentDetail() {
                   >
                     <Popup>
                       <div className="node-popup">
-                        <h3>⚠ {n.name}</h3>
+                        <h3>⚠ {n.id} — {n.name}</h3>
                         <div className="popup-type" style={{color: '#ef4444'}}>Avoided — Rerouted</div>
                         <div className="popup-row"><span>Status</span><span>{n.status}</span></div>
                         <div className="popup-row"><span>Risk</span><span>{n.risk_level}</span></div>
