@@ -15,7 +15,9 @@ At a high level, the system operates as a fully functional end-to-end loop:
    - **Maps** impacted shipments heading toward the disrupted node.
    - **Optimizes** alternative routes using an advanced cost function considering distance, risk scores, and cascade debt.
    - **Communicates** and executes the reroutes—all streaming live to the **Agent Log Terminal** at the bottom of the map.
-4. **Data Visualization:** The React/Leaflet dashboard successfully renders the network structure, displays dynamic "Health" and "Cascade Debt" analytics, and allows you to search for specific shipments (e.g., "S001") to track their exact path on the globe.
+   - **Communicates** and executes the reroutes—all streaming live to the **Agent Log Terminal** at the bottom of the map.
+4. **Shipment Booking Engine:** A dedicated UI allows users to book new shipments by selecting an origin, destination, and cargo type. The `RoutePlanner` agent dynamically calculates the optimal path from scratch, taking into account live weather, cascading debt, and risk factors, before committing the new shipment to the active network.
+5. **Data Visualization:** The React/Leaflet dashboard successfully renders the network structure, displays dynamic "Health" and "Cascade Debt" analytics, and allows you to search for specific shipments (e.g., "S001") to track their exact path on the globe.
 
 ---
 
@@ -31,6 +33,8 @@ To make collaboration smooth and avoid Git conflicts, the project is divided int
   * `frontend/src/components/MapView.jsx`: The interactive Leaflet map that draws the nodes, paths, and shipment trajectories.
   * `frontend/src/components/AlertPanel.jsx`: The dynamic right-hand list rendering the weather and disruption alerts.
   * `frontend/src/components/DisruptionGenerator.jsx`: The control panel overlay allowing users to inject custom weather extremes.
+  * `frontend/src/components/DisruptionGenerator.jsx`: The control panel overlay allowing users to inject custom weather extremes.
+  * `frontend/src/components/BookingEngine.jsx`: The multi-step modal for users to book new shipments with AI-calculated routes.
   * `frontend/src/components/AgentLog.jsx`: The scrolling "Agent Control Logic" terminal at the bottom of the screen.
   * `frontend/src/components/ShipmentSearch.jsx`: The UI for looking up specific cargo IDs to plot their exact route.
   * `frontend/src/pages/ShipmentDetail.jsx`: The dedicated full-page view for deep-diving into a specific shipment's ETA, route segments, and reroute history.
@@ -58,6 +62,7 @@ To make collaboration smooth and avoid Git conflicts, the project is divided int
   * `backend/agents/scout.py`: The **Scout Agent** filters raw anomaly alerts to determine which ones actually require action.
   * `backend/agents/mapper.py`: The **Mapper Agent** scans the graph to find all active shipments whose paths intersect with the disrupted nodes.
   * `backend/agents/optimizer.py`: The **Optimizer Agent** runs Dijkstra-like cost functions to mathematically find the best alternative routes around the disruption.
+  * `backend/agents/route_planner.py`: The **RoutePlanner Agent** calculates the optimal initial route for *new* shipments using the same dynamic 4-factor cost function as the Optimizer.
   * `backend/agents/communicator.py`: The **Communicator Agent** translates internal routing data into human-readable logs and updates the shipments' planned paths in system memory.
 
 ---
@@ -110,8 +115,9 @@ At a high level, the current system is a fully functional end-to-end loop!
 1. **Non-Blocking Simulation:** The backend continuously simulates weather conditions across 24 global nodes. Open-Meteo fetches are run as fire-and-forget background tasks so the 10-second analytic scan loop never stalls.
 2. **Disruptions:** You can manually inject extreme weather via the frontend UI, which the backend successfully flags as Anomalies. The overrides apply instantly and clear instantly.
 3. **Multi-Agent Resolution:** When an anomaly is flagged, the Multi-Agent Orchestrator automatically kicks in. It scouts the disruption, maps impacted shipments, optimizes alternative routes, and communicates the reroutes. A caching layer ensures the Optimizer only calculates routes when the physical disruption landscape changes, preventing redundant processing.
-4. **Data Visualization:** The map and dashboard successfully render the network structure and calculate real-time analytical metrics like "Cascade Debt".
-5. **Deep Shipment Tracking:** Looking up a shipment (e.g., "S055") provides access to a dedicated Detail Page. This page features a focused map highlighting current/future routes and explicitly marks avoided nodes in red. It also provides an ETA breakdown, risk assessment, and a persistent chronological history of every AI-driven reroute applied to that cargo.
+4. **Shipment Booking Engine:** You can book new shipments via the frontend dashboard. The backend `RoutePlanner` dynamically calculates the optimal path from scratch, taking into account current global weather, port congestion, and risk scores.
+5. **Data Visualization:** The map and dashboard successfully render the network structure and calculate real-time analytical metrics like "Cascade Debt".
+6. **Deep Shipment Tracking:** Looking up a shipment (e.g., "S055") provides access to a dedicated Detail Page. This page features a focused map highlighting current/future routes and explicitly marks avoided nodes in red. It also provides an ETA breakdown, risk assessment, and a persistent chronological history of every AI-driven reroute applied to that cargo.
 
 ---
 
@@ -127,10 +133,7 @@ At a high level, the current system is a fully functional end-to-end loop!
 
 To elevate Nerve from a prototype to a production-grade enterprise platform, the following features are prioritized for future development:
 
-1. **Shipment Ingestion & Auto-Routing (Booking Engine)**
-   * **Concept:** Instead of hardcoded paths, users will input an Origin, Destination, and Cargo Type. The Optimizer Agent will dynamically generate the absolute best `planned_route` from scratch by calculating current global weather, port congestion, and risk scores.
-
-2. **LLM-Powered Autonomous Agents**
+1. **LLM-Powered Autonomous Agents**
    * **Concept:** Upgrade the heuristics-based agents to true LLMs (via LangChain or CrewAI). This enables contextual awareness (e.g., reading news feeds about port strikes) and provides human-readable justifications for complex reroute decisions.
 
 3. **Live Map Animation & Interpolation**
