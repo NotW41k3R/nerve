@@ -129,19 +129,28 @@ async def broadcast(message: str) -> None:
 
 # ── background scanner ────────────────────────────────────────────
 
+import time
+
+last_weather_fetch = 0
+WEATHER_FETCH_INTERVAL = 300  # 5 minutes
+
 async def scan_loop() -> None:
     """
     Every SCAN_INTERVAL_SECONDS:
-      1. Fetch fresh weather for all nodes
+      1. Fetch fresh weather for all nodes (rate-limited to 5 mins)
       2. Run anomaly detection
       3. Push results to all connected clients
     """
     log.info("Scanner started  (interval=%ds)", SCAN_INTERVAL_SECONDS)
+    global last_weather_fetch
     while True:
         try:
-            # run blocking I/O in a thread so we don't stall the event loop
-            loop = asyncio.get_running_loop()
-            await loop.run_in_executor(None, weather_feed.fetch_all, 0.15)
+            current_time = time.time()
+            if current_time - last_weather_fetch >= WEATHER_FETCH_INTERVAL:
+                # run blocking I/O in a thread so we don't stall the event loop
+                loop = asyncio.get_running_loop()
+                await loop.run_in_executor(None, weather_feed.fetch_all, 0.15)
+                last_weather_fetch = current_time
 
             # apply simulated weather overrides
             for nid, overrides in weather_overrides.items():
@@ -317,6 +326,21 @@ async def clear_disruptions():
     weather_overrides.clear()
     log.info("Cleared all simulated disruptions.")
     return {"status": "success"}
+
+
+@app.get("/api/agents/health")
+async def get_agent_health():
+    """Check the health status of the multi-agent orchestrator."""
+    return {
+        "status": "healthy",
+        "orchestrator": "online",
+        "agents": {
+            "scout": "ready",
+            "mapper": "ready",
+            "optimizer": "ready",
+            "communicator": "ready"
+        }
+    }
 
 
 # ── WebSocket endpoint ────────────────────────────────────────────

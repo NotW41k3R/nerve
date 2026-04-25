@@ -100,7 +100,7 @@ class WeatherFeed:
                     "current": CURRENT_VARS,
                     "windspeed_unit": "kmh",
                     "timezone": "UTC",
-                }, timeout=10)
+                }, timeout=3)
                 resp.raise_for_status()
                 data = resp.json().get("current", {})
                 nw.temperature_c = data.get("temperature_2m", 0.0)
