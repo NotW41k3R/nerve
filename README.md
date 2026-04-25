@@ -33,6 +33,7 @@ To make collaboration smooth and avoid Git conflicts, the project is divided int
   * `frontend/src/components/DisruptionGenerator.jsx`: The control panel overlay allowing users to inject custom weather extremes.
   * `frontend/src/components/AgentLog.jsx`: The scrolling "Agent Control Logic" terminal at the bottom of the screen.
   * `frontend/src/components/ShipmentSearch.jsx`: The UI for looking up specific cargo IDs to plot their exact route.
+  * `frontend/src/pages/ShipmentDetail.jsx`: The dedicated full-page view for deep-diving into a specific shipment's ETA, route segments, and reroute history.
   * `frontend/src/components/CascadeDebt.jsx` & `RiskHorizon.jsx`: Specialized analytics widgets for the sidebar.
 
 ### 2. Backend Architecture & Real-Time Communication
@@ -106,17 +107,43 @@ You should see the dark-themed map loading the nodes and routes. Within 10 secon
 
 At a high level, the current system is a fully functional end-to-end loop!
 
-1. **Simulation:** The backend continuously simulates weather conditions across 24 global nodes every 10 seconds.
-2. **Disruptions:** You can manually inject extreme weather via the frontend UI, which the backend successfully flags as Anomalies.
-3. **Multi-Agent Resolution:** When an anomaly is flagged, the Multi-Agent Orchestrator automatically kicks in. It scouts the disruption, maps impacted shipments, optimizes alternative routes, and communicates the reroutes—all of which streams live to your frontend Agent Log Terminal!
-4. **Data Visualization:** The map and dashboard successfully render the network structure, calculate real-time analytical metrics like "Cascade Debt", and display tracking data for specific shipments.
+1. **Non-Blocking Simulation:** The backend continuously simulates weather conditions across 24 global nodes. Open-Meteo fetches are run as fire-and-forget background tasks so the 10-second analytic scan loop never stalls.
+2. **Disruptions:** You can manually inject extreme weather via the frontend UI, which the backend successfully flags as Anomalies. The overrides apply instantly and clear instantly.
+3. **Multi-Agent Resolution:** When an anomaly is flagged, the Multi-Agent Orchestrator automatically kicks in. It scouts the disruption, maps impacted shipments, optimizes alternative routes, and communicates the reroutes. A caching layer ensures the Optimizer only calculates routes when the physical disruption landscape changes, preventing redundant processing.
+4. **Data Visualization:** The map and dashboard successfully render the network structure and calculate real-time analytical metrics like "Cascade Debt".
+5. **Deep Shipment Tracking:** Looking up a shipment (e.g., "S055") provides access to a dedicated Detail Page. This page features a focused map highlighting current/future routes and explicitly marks avoided nodes in red. It also provides an ETA breakdown, risk assessment, and a persistent chronological history of every AI-driven reroute applied to that cargo.
 
 ---
 
 ## Current Limitations & Missing Features
 
-1. **No Visual Feedback on Route Changes:** The frontend currently does not visually update the map paths when the backend agents decide to reroute shipments. The map only shows the original routes defined in `mock_data.json`.
-2. **Disruption Generator Not Linked to Simulation:** The manual "Simulate Extreme Weather" button in the top-right is currently disconnected. While it triggers an alert in the backend, the system does not yet link this manual action to the ongoing weather simulation or the agents' response loop.
-3. **Static Shipment Paths:** The "Find Shipment" feature displays the planned path for a shipment, but this path does not visually update or animate along the map based on the agents' rerouting logic.
-4. **No Real-time Shipments on Map:** The map currently displays the static network infrastructure. There are no moving icons or visual indicators for the shipments currently in transit between nodes.
+1. **No Real-time Shipments on Global Map:** The main global map currently displays the static network infrastructure. There are no moving icons or visual indicators for the shipments currently in transit between nodes until you click into a specific shipment's detail page.
+2. **Database Persistence:** Currently, all agent logs, reroute histories, and shipment progressions are held in-memory in the FastAPI application state. Restarting the backend server resets all shipments back to the origin state defined in `mock_data.json`.
+3. **Primitive Agents:** The current multi-agent system (Scout, Mapper, Optimizer, Communicator) relies on hardcoded heuristics and algorithms (like Dijkstra's). To achieve true autonomous decision-making and dynamic problem solving, these need to be upgraded to Large Language Model (LLM) based agents.
 
+---
+
+## 🔮 Future Roadmap & Enterprise Features
+
+To elevate Nerve from a prototype to a production-grade enterprise platform, the following features are prioritized for future development:
+
+1. **Shipment Ingestion & Auto-Routing (Booking Engine)**
+   * **Concept:** Instead of hardcoded paths, users will input an Origin, Destination, and Cargo Type. The Optimizer Agent will dynamically generate the absolute best `planned_route` from scratch by calculating current global weather, port congestion, and risk scores.
+
+2. **LLM-Powered Autonomous Agents**
+   * **Concept:** Upgrade the heuristics-based agents to true LLMs (via LangChain or CrewAI). This enables contextual awareness (e.g., reading news feeds about port strikes) and provides human-readable justifications for complex reroute decisions.
+
+3. **Live Map Animation & Interpolation**
+   * **Concept:** Calculate real-time shipment coordinates using `departure_time` and `transit_hrs`. The frontend will use linear interpolation to display moving vehicle icons (🚢/🚛) along the map polylines, providing a true "live" feel to the supply chain flow.
+
+4. **Persistent Database Architecture**
+   * **Concept:** Migrate from in-memory state and JSON files to **PostgreSQL + PostGIS** for spatial queries (e.g., "Find shipments within 500km of this storm") and **Redis** for high-speed simulation caching.
+
+5. **Financial & Carbon Impact Analytics**
+   * **Concept:** Utilize edge `cost_per_unit` data to calculate the financial impact of agent decisions (e.g., "Rerouting saved 4 days but incurred a $45,000 penalty"). Implement carbon footprint tracking based on transport modes (Air vs. Sea).
+
+6. **Predictive Risk Horizons (Time-Series ML)**
+   * **Concept:** Transition from reacting to *current* weather to predicting *future* weather. A forecasting ML model will allow the agents to pre-emptively reroute a ship before it even leaves the port if a storm is predicted along its path 3 days out.
+
+7. **Interactive Network Graph Editing**
+   * **Concept:** Provide a UI for admins to click and drop new "Pop-up Warehouses" onto the map, draw edges to ports, and have the backend dynamically hot-reload the `NetworkX` graph without dropping the simulation.
