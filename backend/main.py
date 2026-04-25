@@ -31,6 +31,7 @@ from backend.feeds.weather import WeatherFeed
 from backend.ml.anomaly import AnomalyDetector, DisruptionAlert
 from backend.ml.risk_horizon import generate_risk_horizon
 from backend.agents.orchestrator import AgentOrchestrator
+from backend.agents.route_planner import RoutePlanner
 
 # ── logging ───────────────────────────────────────────────────────
 logging.basicConfig(
@@ -50,6 +51,10 @@ scg = SupplyChainGraph()
 weather_feed = WeatherFeed(dict(scg.graph.nodes(data=True)))
 detector = AnomalyDetector()
 agent_orchestrator = AgentOrchestrator()
+route_planner = RoutePlanner()
+
+# Auto-incrementing shipment ID counter
+_next_shipment_id = 100
 
 # active weather overrides for simulation
 weather_overrides: dict[str, dict[str, float]] = {}
@@ -494,6 +499,151 @@ async def get_agent_health():
             "optimizer": "ready",
             "communicator": "ready"
         }
+    }
+
+
+# ── Booking Engine endpoints ──────────────────────────────────────
+
+@app.get("/api/nodes/summary")
+async def get_nodes_summary():
+    """Return nodes grouped by type for booking form dropdowns."""
+    grouped: dict[str, list[dict]] = {}
+    for nid, attrs in scg.graph.nodes(data=True):
+        ntype = attrs.get("type", "unknown")
+        entry = {
+            "id": nid,
+            "name": attrs.get("name", nid),
+            "type": ntype,
+            "status": attrs.get("status", "unknown"),
+            "current_load": attrs.get("current_load", 0),
+            "capacity": attrs.get("capacity", 0),
+        }
+        grouped.setdefault(ntype, []).append(entry)
+    return {"groups": grouped}
+
+
+class BookingRequest(BaseModel):
+    origin: str
+    destination: str
+    cargo_type: str
+    priority: str = "medium"
+    weight_kg: float = 1000.0
+
+
+@app.post("/api/shipments/book")
+async def book_shipment(payload: BookingRequest):
+    """
+    Compute the optimal route for a new shipment and create it.
+
+    Uses the same 4-factor cost function as the disruption Optimizer
+    to find the best path considering current weather, congestion,
+    and risk scores.
+    """
+    from fastapi import HTTPException
+    global _next_shipment_id
+
+    # ── Validate nodes ──
+    if not scg.graph.has_node(payload.origin):
+        raise HTTPException(status_code=400, detail=f"Invalid origin node: {payload.origin}")
+    if not scg.graph.has_node(payload.destination):
+        raise HTTPException(status_code=400, detail=f"Invalid destination node: {payload.destination}")
+    if payload.origin == payload.destination:
+        raise HTTPException(status_code=400, detail="Origin and destination must be different")
+
+    # ── Gather current network state ──
+    import copy
+    eval_results = weather_feed.results.copy()
+    for nid, overrides in weather_overrides.items():
+        if nid in eval_results:
+            nw_copy = copy.copy(eval_results[nid])
+            for param, val in overrides.items():
+                if hasattr(nw_copy, param):
+                    setattr(nw_copy, param, val)
+            eval_results[nid] = nw_copy
+
+    alerts = detector.evaluate(eval_results) if eval_results else []
+    risk_scores = compute_node_risk_scores(scg, alerts)
+    cascade_debt = calculate_cascade_debt(scg, risk_scores)
+
+    # ── Plan routes ──
+    candidates = route_planner.plan_route(
+        origin=payload.origin,
+        destination=payload.destination,
+        priority=payload.priority,
+        scg=scg,
+        alerts=alerts,
+        risk_scores=risk_scores,
+        cascade_debt=cascade_debt,
+        max_candidates=3,
+    )
+
+    if not candidates:
+        raise HTTPException(
+            status_code=422,
+            detail="No viable route exists between the selected origin and destination."
+        )
+
+    best = candidates[0]
+
+    # ── Create shipment ──
+    _next_shipment_id += 1
+    shipment_id = f"S{_next_shipment_id:03d}"
+    now = datetime.now(timezone.utc)
+
+    from datetime import timedelta
+    est_arrival = now + timedelta(hours=best.total_transit_hrs)
+
+    new_shipment = {
+        "id": shipment_id,
+        "origin": payload.origin,
+        "destination": payload.destination,
+        "current_node": payload.origin,
+        "status": "in_transit",
+        "priority": payload.priority,
+        "cargo_type": payload.cargo_type,
+        "weight_kg": payload.weight_kg,
+        "route_taken": [payload.origin],
+        "planned_route": best.path,
+        "departure_time": now.isoformat(),
+        "estimated_arrival": est_arrival.isoformat(),
+        "disruptions": [],
+    }
+
+    scg.shipments.append(new_shipment)
+    log.info(
+        "BOOKED shipment %s: %s → %s (%d hops, %.0fh, $%.0f)",
+        shipment_id, payload.origin, payload.destination,
+        best.hop_count, best.total_transit_hrs, best.total_cost,
+    )
+
+    # ── Build response with route analytics ──
+    from dataclasses import asdict as _asdict
+    alternatives = []
+    for c in candidates[1:]:
+        alternatives.append({
+            "path": c.path,
+            "total_transit_hrs": c.total_transit_hrs,
+            "total_cost": c.total_cost,
+            "total_distance_km": c.total_distance_km,
+            "hop_count": c.hop_count,
+            "composite_score": c.composite_score,
+            "risk_score": c.risk_score,
+            "legs": c.legs,
+        })
+
+    return {
+        "status": "booked",
+        "shipment": new_shipment,
+        "route_analytics": {
+            "total_transit_hrs": best.total_transit_hrs,
+            "total_cost": best.total_cost,
+            "total_distance_km": best.total_distance_km,
+            "hop_count": best.hop_count,
+            "composite_score": best.composite_score,
+            "risk_score": best.risk_score,
+            "legs": best.legs,
+        },
+        "alternatives": alternatives,
     }
 
 

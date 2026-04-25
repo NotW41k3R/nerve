@@ -1,0 +1,156 @@
+# LLM-Powered Autonomous Agents
+
+Implement Step 2 from the Future Roadmap: Upgrade the heuristics-based agents to **hybrid LLM-enhanced agents** using the **Google Gemini API**. This enables contextual awareness, human-readable justifications for rerouting decisions, and natural-language executive briefings — while preserving the deterministic graph algorithms as the computational backbone.
+
+---
+
+## Design Philosophy: Hybrid Architecture
+
+> [!IMPORTANT]
+> We are NOT replacing the existing deterministic algorithms (Dijkstra, Yen's K-shortest paths, 4-factor cost function) with LLM calls. Instead, we layer LLM intelligence **on top** of the existing pipeline:
+>
+> - **Graph algorithms** → remain the source of truth for route computation
+> - **LLM (Gemini)** → adds contextual reasoning, justification, and natural-language communication
+>
+> This ensures routes are always mathematically optimal, with the LLM providing the "why" and "what-if" explanations.
+
+---
+
+## Proposed Changes
+
+### Backend — LLM Integration Layer
+
+#### [NEW] `backend/llm/gemini_client.py`
+
+A thin wrapper around the `google-generativeai` Python SDK:
+
+- Singleton `GeminiClient` class that initializes once from `GEMINI_API_KEY` env var
+- Methods:
+  - `analyze_disruptions(alerts, weather_data, network_state)` → returns a structured analysis with severity justification, contextual reasoning, and recommended urgency
+  - `explain_reroute(shipment, old_route, new_route, alerts, cost_breakdown)` → returns a natural-language explanation of why this route was chosen
+  - `generate_briefing(alerts, reroutes, network_health)` → returns an executive summary of the current situation
+  - `chat(question, context)` → open-ended Q&A about the supply chain state
+- **Graceful fallback**: If `GEMINI_API_KEY` is not set or the API call fails, all methods return `None` and the agents fall back to their existing heuristic behavior
+- **Rate limiting**: Built-in cooldown (max 1 LLM call per agent per scan cycle) to avoid burning API quota on the 10-second loop
+
+---
+
+### Backend — Agent Upgrades
+
+#### [MODIFY] [scout.py](file:///e:/Coding/Hackthon_Projects/supply-chain-google-solution/backend/agents/scout.py)
+
+**Current**: Simple severity threshold filter (`HIGH` or `CRITICAL` → escalate).
+
+**Upgrade**: After the threshold filter, pass the filtered alerts through Gemini for contextual analysis:
+- LLM receives: alert details, weather data, node metadata, cargo at risk
+- LLM returns: a `reasoning` field explaining WHY this disruption is dangerous in context (e.g., "Mumbai port handles 40% of textile exports — this thunderstorm during peak season will cascade to 6+ downstream warehouses")
+- The `reasoning` is attached to each agent log entry for display in the terminal
+- **Fallback**: If LLM is unavailable, logs use the existing template strings
+
+#### [MODIFY] [optimizer.py](file:///e:/Coding/Hackthon_Projects/supply-chain-google-solution/backend/agents/optimizer.py)
+
+**Current**: Computes routes silently using the 4-factor cost function.
+
+**Upgrade**: After computing a reroute, ask Gemini to explain the decision:
+- LLM receives: old route, new route, per-hop cost breakdown, disruption context, priority weights
+- LLM returns: a `justification` field (e.g., "Rerouting S018 via Dubai Port instead of Singapore avoids the 14h typhoon delay. Although this adds $120/unit in cost, the critical priority of medical supplies makes the 2.3x faster delivery worthwhile.")
+- The justification is stored alongside the reroute in `processed_shipments` and forwarded to the Communicator
+- **Fallback**: Existing percentage-based log messages
+
+#### [MODIFY] [communicator.py](file:///e:/Coding/Hackthon_Projects/supply-chain-google-solution/backend/agents/communicator.py)
+
+**Current**: Template-based string formatting.
+
+**Upgrade**: Fully powered by Gemini for rich executive briefings:
+- LLM receives: all reroutes this cycle, alert context, network health score, shipment priorities
+- LLM returns: a single cohesive briefing paragraph (e.g., "⚠️ 2 active disruptions detected. Mumbai thunderstorm (CRITICAL) is diverting 6 textile shipments via alternate ports. Singapore moderate showers (HIGH) affecting 18 shipments — 4 rerouted, 13 holding optimal paths. Network health: 59/100. Estimated recovery: 6 hours.")
+- **Fallback**: Existing per-shipment template messages
+
+#### [MODIFY] [orchestrator.py](file:///e:/Coding/Hackthon_Projects/supply-chain-google-solution/backend/agents/orchestrator.py)
+
+- Pass the `GeminiClient` instance to all agents
+- Collect `reasoning` and `justification` fields from agents and include them in the WebSocket broadcast payload under a new `ai_insights` key
+- Rate-limit: Only call LLM once per scan cycle (not on every 10-second tick)
+
+---
+
+### Backend — New API Endpoint
+
+#### [MODIFY] [main.py](file:///e:/Coding/Hackthon_Projects/supply-chain-google-solution/backend/main.py)
+
+- `POST /api/ai/chat` — Accepts a natural-language question about the supply chain and returns a Gemini-powered response with full network context:
+  ```json
+  { "question": "Which shipments are at highest risk right now?" }
+  → { "answer": "S018 (medical supplies) is at highest risk..." }
+  ```
+- `GET /api/ai/status` — Returns whether the LLM is configured and operational
+- Initialize `GeminiClient` at startup, passing it to the orchestrator
+- Add `ai_insights` field to the WebSocket broadcast payload
+
+---
+
+### Frontend — AI Insights UI
+
+#### [MODIFY] [AgentLog.jsx](file:///e:/Coding/Hackthon_Projects/supply-chain-google-solution/frontend/src/components/AgentLog.jsx)
+
+- Add a new "AI" agent color (gradient cyan-purple) for LLM-generated log entries
+- Render `ai_insights` entries from the WebSocket payload with a distinct ✨ icon and a special `ai-insight` CSS class that uses a subtle gradient border
+- AI insight entries are collapsible (click to expand full reasoning)
+
+#### [NEW] `frontend/src/components/AIChatPanel.jsx`
+
+A slide-out chat panel accessible from the top bar:
+- Text input for asking questions about the supply chain
+- Renders Gemini responses as formatted cards
+- Shows "AI Offline" indicator when Gemini is not configured
+- Example questions: "What caused the reroute of S018?", "What's the biggest risk to the network right now?"
+
+#### [MODIFY] [App.jsx](file:///e:/Coding/Hackthon_Projects/supply-chain-google-solution/frontend/src/App.jsx)
+
+- Add the AI Chat button to the top bar
+- Pass `ai_insights` from WebSocket data to the `AgentLog` component
+
+#### [MODIFY] [index.css](file:///e:/Coding/Hackthon_Projects/supply-chain-google-solution/frontend/src/index.css)
+
+- AI insight styling: gradient border, ✨ icon, collapsible animation
+- AI Chat panel styles: slide-out panel, message bubbles, input area
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> **API Key Requirement**: This feature requires a `GEMINI_API_KEY` environment variable. The system works without it (pure heuristic fallback), but no AI insights will be generated. Do you have a Gemini API key available, or should I use a mock/stub for development?
+
+> [!WARNING]
+> **Cost Consideration**: Each scan cycle (every 10s) will make up to 3 Gemini API calls when disruptions are active (Scout analysis, Optimizer justification, Communicator briefing). With the free tier (15 RPM for Gemini 2.0 Flash), this fits comfortably. If you want to use a more powerful model, rate limiting may need adjustment.
+
+## Open Questions
+
+> [!IMPORTANT]
+> **Which Gemini model?** Options:
+> - `gemini-2.0-flash` — Fast, cheap, 15 RPM free tier (recommended for 10s scan loop)
+> - `gemini-2.5-pro` — More sophisticated reasoning but slower and higher cost
+>
+> I recommend starting with `gemini-2.0-flash` for the real-time pipeline and optionally using `gemini-2.5-pro` for the chat endpoint only.
+
+> [!NOTE]
+> **Dependency**: This will add `google-generativeai` to the Python dependencies. No other new packages are needed.
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- Start backend **without** `GEMINI_API_KEY` → verify all endpoints still work (heuristic fallback)
+- Start backend **with** `GEMINI_API_KEY` → verify:
+  - `GET /api/ai/status` returns `{"status": "online", "model": "gemini-2.0-flash"}`
+  - `POST /api/ai/chat` returns a coherent response
+  - WebSocket payload includes `ai_insights` array with LLM-generated entries
+  - Agent logs in the terminal show `[AI]` reasoning alongside heuristic logs
+
+### Browser Testing
+- Open the dashboard and verify:
+  - Agent terminal shows ✨ AI insight entries when disruptions are active
+  - AI Chat panel opens from top bar and responds to questions
+  - All existing functionality (alerts, rerouting, booking) continues to work

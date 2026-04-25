@@ -2587,3 +2587,556 @@ body {
   font-style: italic;
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   BOOKING ENGINE
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Trigger Button ─────────────────────────────────────────── */
+.book-btn {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: var(--accent-emerald);
+  padding: 6px 14px;
+  border-radius: var(--radius-xl);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  margin-right: 8px;
+}
+
+.book-btn:hover {
+  background: rgba(16, 185, 129, 0.25);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.2);
+}
+
+.book-icon {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ── Modal overrides for booking ────────────────────────────── */
+.booking-overlay {
+  z-index: 2000;
+}
+
+.booking-modal {
+  width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transition: width 0.3s ease;
+}
+
+.booking-modal-wide {
+  width: 640px;
+}
+
+.booking-modal::-webkit-scrollbar {
+  width: 4px;
+}
+.booking-modal::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 4px;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+.booking-header {
+  display: flex;
+  align-items: center;
+}
+
+.booking-header-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.booking-header-left h2 {
+  white-space: nowrap;
+}
+
+/* ── Step Dots ──────────────────────────────────────────────── */
+.booking-steps {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.step-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  transition: all 0.3s ease;
+}
+
+.step-dot.active {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--accent-emerald);
+}
+
+.step-dot.current {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.5);
+  color: var(--accent-blue);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.2);
+}
+
+/* ── Booking Form ───────────────────────────────────────────── */
+.booking-form {
+  gap: 14px !important;
+}
+
+.booking-error {
+  color: var(--severity-critical);
+  font-size: 12px;
+  padding: 8px 12px;
+  background: var(--severity-critical-bg);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--severity-critical);
+}
+
+/* ── Cargo Grid ─────────────────────────────────────────────── */
+.cargo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.cargo-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+.cargo-chip:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.cargo-chip.selected {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.5);
+  color: var(--text-primary);
+}
+
+.cargo-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* ── Priority Grid ──────────────────────────────────────────── */
+.priority-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.priority-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+.priority-chip:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.priority-chip.selected {
+  background: color-mix(in srgb, var(--pri-color) 12%, transparent);
+  border-color: color-mix(in srgb, var(--pri-color) 50%, transparent);
+}
+
+.pri-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pri-color);
+}
+
+.pri-desc {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+/* ── Book Button (primary green) ────────────────────────────── */
+.btn-book-primary {
+  background: linear-gradient(135deg, var(--accent-emerald), #059669);
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-book-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+}
+
+.btn-book-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-detail-link {
+  text-decoration: none;
+  text-align: center;
+  justify-content: center;
+}
+
+/* ── Spinner in button ──────────────────────────────────────── */
+.btn-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ── Success Card ───────────────────────────────────────────── */
+.booking-success-body {
+  padding: 24px !important;
+}
+
+.booking-success-card {
+  text-align: center;
+  padding: 20px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-md);
+  margin-bottom: 20px;
+  animation: slide-in-bottom 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.success-check {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  background: var(--accent-emerald);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: white;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.3);
+}
+
+.success-id {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.success-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── Route Summary ──────────────────────────────────────────── */
+.route-summary-section {
+  animation: slide-in-bottom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+
+.route-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.rsh-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.rsh-score {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  padding: 3px 10px;
+  background: rgba(6, 182, 212, 0.1);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  border-radius: 100px;
+}
+
+/* ── Route Path Visualization ───────────────────────────────── */
+.route-path-viz {
+  display: flex;
+  align-items: flex-start;
+  overflow-x: auto;
+  padding: 12px 0;
+  margin-bottom: 16px;
+  gap: 0;
+}
+
+.route-path-viz::-webkit-scrollbar {
+  height: 3px;
+}
+.route-path-viz::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 3px;
+}
+
+.rpv-segment {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rpv-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 60px;
+}
+
+.rpv-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  border: 2px solid var(--bg-card);
+  box-shadow: 0 0 6px rgba(59, 130, 246, 0.3);
+  transition: all 0.3s ease;
+}
+
+.rpv-node.origin .rpv-dot {
+  background: var(--accent-emerald);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+  width: 14px;
+  height: 14px;
+}
+
+.rpv-node.dest .rpv-dot {
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
+  width: 14px;
+  height: 14px;
+}
+
+.rpv-id {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+.rpv-name {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 70px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rpv-edge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 4px;
+  position: relative;
+  top: -8px;
+}
+
+.rpv-line {
+  width: 24px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+  border-radius: 1px;
+}
+
+.rpv-mode {
+  font-size: 12px;
+}
+
+/* ── Route Metrics Grid ─────────────────────────────────────── */
+.route-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.rm-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.rm-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.rm-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.rm-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+/* ── Route Legs Table ───────────────────────────────────────── */
+.route-legs-table {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.rlt-header {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 0.8fr 0.8fr;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.rlt-row {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 0.8fr 0.8fr;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  font-size: 11px;
+  color: var(--text-secondary);
+  transition: background 0.15s ease;
+}
+
+.rlt-row:last-child {
+  border-bottom: none;
+}
+
+.rlt-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.rlt-leg {
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rlt-mode {
+  font-size: 11px;
+}
+
+/* ── Alternatives Section ───────────────────────────────────── */
+.alternatives-section {
+  margin-top: 4px;
+}
+
+.alt-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.alt-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  transition: all 0.15s ease;
+}
+
+.alt-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.alt-path {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+.alt-metrics {
+  display: flex;
+  gap: 12px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ── Booking Success Actions ────────────────────────────────── */
+.booking-success-actions {
+  display: flex;
+  gap: 12px;
+}

@@ -12,6 +12,7 @@ import CascadeDebt from './components/CascadeDebt';
 import RiskHorizon from './components/RiskHorizon';
 import AgentLog from './components/AgentLog';
 import DisruptionGenerator from './components/DisruptionGenerator';
+import BookingEngine from './components/BookingEngine';
 import ToastContainer, { useToast } from './components/Toast';
 
 /**
@@ -197,6 +198,7 @@ export default function App() {
 
         {/* Top Right Controls */}
         <div className="top-right-controls">
+          <BookingEngine onToast={addToast} />
           <DisruptionGenerator onToast={addToast} />
         </div>
       </div>
