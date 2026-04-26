@@ -1,6 +1,6 @@
 """
 supply_graph.py
-Loads mock_data.json into a NetworkX DiGraph and provides
+Loads data from MongoDB into a NetworkX DiGraph and provides
 helper methods to inspect the supply-chain network.
 """
 
@@ -9,36 +9,74 @@ from pathlib import Path
 from typing import Any
 
 import networkx as nx
-
-
-DATA_PATH = Path(__file__).resolve().parent.parent / "mock_data.json"
+from backend.database import get_sync_db
 
 
 class SupplyChainGraph:
     """Directed graph representation of the supply-chain network."""
 
-    def __init__(self, data_path: str | Path = DATA_PATH) -> None:
-        self.data_path = Path(data_path)
-        self.raw: dict[str, Any] = {}
+    def __init__(self, from_db: bool = True) -> None:
         self.graph: nx.DiGraph = nx.DiGraph()
         self.shipments: list[dict] = []
 
-        self._load()
+        if from_db:
+            self.refresh_from_db()
+        else:
+            # Fallback to local file if needed for testing
+            self.data_path = Path(__file__).resolve().parent.parent / "mock_data.json"
+            self._load_from_json()
 
     # ── data loading ──────────────────────────────────────────────
 
-    def _load(self) -> None:
-        """Read JSON and populate the graph."""
+    def refresh_from_db(self) -> None:
+        """Clear and reload the graph from MongoDB."""
+        self.graph.clear()
+        db = get_sync_db()
+        
+        try:
+            nodes = list(db.nodes.find({}))
+            routes = list(db.routes.find({}))
+            shipments = list(db.shipments.find({}))
+
+            for n in nodes:
+                self.graph.add_node(
+                    n["id"],
+                    name=n["name"],
+                    type=n["type"],
+                    location={"lat": n["lat"], "lng": n["lng"]},
+                    capacity=n["capacity"],
+                    current_load=n["current_load"],
+                    status=n["status"],
+                    risk_level=n["risk_level"],
+                    processing_time_hrs=n.get("capacity", 100) / 20,
+                )
+
+            for r in routes:
+                self.graph.add_edge(
+                    r["from_node"],
+                    r["to_node"],
+                    id=r["id"],
+                    transport_mode=r["transport_mode"],
+                    distance_km=r["distance_km"],
+                    base_transit_time_hrs=r["base_transit_time_hrs"],
+                    cost_per_unit=r["cost_per_unit"],
+                    risk_factor=r["risk_factor"],
+                    status="active",
+                )
+
+            self.shipments = []
+            for s in shipments:
+                s.pop("_id", None) # Remove ObjectId for JSON serialization
+                self.shipments.append(s)
+        except Exception as e:
+            print(f"Error refreshing from MongoDB: {e}")
+
+    def _load_from_json(self) -> None:
+        """Fallback: Read JSON and populate the graph."""
         with open(self.data_path, "r", encoding="utf-8") as f:
-            self.raw = json.load(f)
+            raw = json.load(f)
 
-        self._add_nodes(self.raw["nodes"])
-        self._add_edges(self.raw["routes"])
-        self.shipments = self.raw["shipments"]
-
-    def _add_nodes(self, nodes: list[dict]) -> None:
-        """Add every node with its full attribute dict."""
-        for node in nodes:
+        for node in raw["nodes"]:
             nid = node["id"]
             self.graph.add_node(
                 nid,
@@ -46,15 +84,13 @@ class SupplyChainGraph:
                 type=node["type"],
                 location=node["location"],
                 capacity=node["capacity"],
-                processing_time_hrs=node["processing_time_hrs"],
+                processing_time_hrs=node.get("processing_time_hrs", 24),
                 current_load=node["current_load"],
                 status=node["status"],
                 risk_level=node["risk_level"],
             )
 
-    def _add_edges(self, routes: list[dict]) -> None:
-        """Add every route as a directed edge with attributes."""
-        for route in routes:
+        for route in raw["routes"]:
             self.graph.add_edge(
                 route["from_node"],
                 route["to_node"],
@@ -64,8 +100,9 @@ class SupplyChainGraph:
                 base_transit_time_hrs=route["base_transit_time_hrs"],
                 cost_per_unit=route["cost_per_unit"],
                 risk_factor=route["risk_factor"],
-                status=route["status"],
+                status=route.get("status", "active"),
             )
+        self.shipments = raw["shipments"]
 
     # ── inspection helpers ────────────────────────────────────────
 
@@ -73,7 +110,7 @@ class SupplyChainGraph:
         """Return a compact text summary of the network."""
         lines: list[str] = []
         lines.append("=" * 64)
-        lines.append("  SUPPLY-CHAIN NETWORK SUMMARY")
+        lines.append("  SUPPLY-CHAIN NETWORK SUMMARY (MONGODB-BACKED)")
         lines.append("=" * 64)
         lines.append(f"  Nodes : {self.graph.number_of_nodes()}")
         lines.append(f"  Edges : {self.graph.number_of_edges()}")

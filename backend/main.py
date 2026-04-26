@@ -28,7 +28,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from backend.graph import SupplyChainGraph
+from backend.graph.supply_graph import SupplyChainGraph
 from backend.graph.cascade_model import (
     compute_node_risk_scores,
     calculate_cascade_debt,
@@ -39,6 +39,9 @@ from backend.ml.anomaly import AnomalyDetector, DisruptionAlert
 from backend.ml.risk_horizon import generate_risk_horizon
 from backend.agents.orchestrator import AgentOrchestrator
 from backend.agents.route_planner import RoutePlanner
+from backend.database import get_async_db
+from backend import models
+from fastapi import Depends, HTTPException
 
 # ── logging ───────────────────────────────────────────────────────
 logging.basicConfig(
@@ -109,6 +112,14 @@ def build_payload(
                 "condition": nw.weather_label,
             })
 
+    # Delivery Metrics for Executive Dashboard
+    delivery_metrics = {
+        "in_transit": len([s for s in scg.shipments if s.get("status") == "in_transit"]),
+        "delayed": len([s for s in scg.shipments if s.get("status") == "delayed"]),
+        "blocked": len([s for s in scg.shipments if s.get("status") == "blocked"]),
+        "delivered": len([s for s in scg.shipments if s.get("status") == "delivered"]),
+    }
+
     payload = {
         "type": "disruption_scan",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -119,10 +130,12 @@ def build_payload(
         "risk_horizon": generate_risk_horizon(alerts),
         "agent_logs": agent_logs,
         "network_health": network_health,
+        "delivery_metrics": delivery_metrics,
+        "shipments": scg.shipments,
         "network": {
             "nodes": scg.graph.number_of_nodes(),
             "edges": scg.graph.number_of_edges(),
-            "shipments": len(scg.shipments),
+            "shipments_count": len(scg.shipments),
         },
     }
     return json.dumps(payload, default=str)
@@ -173,6 +186,9 @@ async def scan_loop() -> None:
     log.info("Scanner started  (interval=%ds)", SCAN_INTERVAL_SECONDS)
     while True:
         try:
+            # 0. Always refresh from DB at the start of scan
+            scg.refresh_from_db()
+
             current_time = time.time()
             if (current_time - last_weather_fetch >= WEATHER_FETCH_INTERVAL
                     and not _weather_fetching):
@@ -285,33 +301,63 @@ app.add_middleware(
 # ── REST endpoints ────────────────────────────────────────────────
 
 @app.get("/")
-async def root():
+async def root(db = Depends(get_async_db)):
+    nodes_count = await db.nodes.count_documents({})
+    routes_count = await db.routes.count_documents({})
+    shipments_count = await db.shipments.count_documents({})
     return {
         "service": "Nerve — Supply Chain Monitor",
         "status": "running",
         "network": {
-            "nodes": scg.graph.number_of_nodes(),
-            "edges": scg.graph.number_of_edges(),
-            "shipments": len(scg.shipments),
+            "nodes": nodes_count,
+            "edges": routes_count,
+            "shipments": shipments_count,
         },
     }
 
 
 @app.get("/api/network")
-async def get_network():
+async def get_network(db = Depends(get_async_db)):
     """Return full node + edge data for the frontend map."""
-    nodes = []
-    for nid, attrs in scg.graph.nodes(data=True):
-        nodes.append({"id": nid, **attrs})
-    edges = []
-    for u, v, attrs in scg.graph.edges(data=True):
-        edges.append({"from": u, "to": v, **attrs})
-    return {"nodes": nodes, "edges": edges}
+    nodes = await db.nodes.find({}).to_list(length=None)
+    edges = await db.routes.find({}).to_list(length=None)
+    
+    # Map to frontend format
+    node_list = []
+    for n in nodes:
+        node_list.append({
+            "id": n["id"],
+            "name": n["name"],
+            "type": n["type"],
+            "location": {"lat": n["lat"], "lng": n["lng"]},
+            "capacity": n["capacity"],
+            "current_load": n["current_load"],
+            "status": n["status"],
+            "risk_level": n["risk_level"]
+        })
+        
+    edge_list = []
+    for r in edges:
+        edge_list.append({
+            "from": r["from_node"],
+            "to": r["to_node"],
+            "id": r["id"],
+            "transport_mode": r["transport_mode"],
+            "distance_km": r["distance_km"],
+            "base_transit_time_hrs": r["base_transit_time_hrs"],
+            "cost_per_unit": r["cost_per_unit"],
+            "risk_factor": r["risk_factor"]
+        })
+        
+    return {"nodes": node_list, "edges": edge_list}
 
 
 @app.get("/api/shipments")
-async def get_shipments():
-    return {"shipments": scg.shipments}
+async def get_shipments(db = Depends(get_async_db)):
+    shipments = await db.shipments.find({}).to_list(length=None)
+    for s in shipments:
+        s.pop("_id", None)
+    return {"shipments": shipments}
 
 
 @app.get("/api/shipments/{shipment_id}")
@@ -601,7 +647,7 @@ async def book_shipment(payload: BookingRequest):
 
     best = candidates[0]
 
-    # ── Create shipment ──
+    # ── Create shipment in DB ──
     _next_shipment_id += 1
     shipment_id = f"S{_next_shipment_id:03d}"
     now = datetime.now(timezone.utc)
@@ -609,6 +655,7 @@ async def book_shipment(payload: BookingRequest):
     from datetime import timedelta
     est_arrival = now + timedelta(hours=best.total_transit_hrs)
 
+    db = get_async_db() # Fixed: removed await
     new_shipment = {
         "id": shipment_id,
         "origin": payload.origin,
@@ -618,38 +665,27 @@ async def book_shipment(payload: BookingRequest):
         "priority": payload.priority,
         "cargo_type": payload.cargo_type,
         "weight_kg": payload.weight_kg,
-        "route_taken": [payload.origin],
         "planned_route": best.path,
+        "route_taken": [payload.origin],
         "departure_time": now.isoformat(),
-        "estimated_arrival": est_arrival.isoformat(),
-        "disruptions": [],
+        "estimated_arrival": est_arrival.isoformat()
     }
 
-    scg.shipments.append(new_shipment)
+    await db.shipments.insert_one(new_shipment)
+    new_shipment.pop("_id", None)
+    
+    # Update memory graph for immediate agent use
+    scg.refresh_from_db()
+    
     log.info(
         "BOOKED shipment %s: %s → %s (%d hops, %.0fh, $%.0f)",
         shipment_id, payload.origin, payload.destination,
         best.hop_count, best.total_transit_hrs, best.total_cost,
     )
 
-    # ── Build response with route analytics ──
-    from dataclasses import asdict as _asdict
-    alternatives = []
-    for c in candidates[1:]:
-        alternatives.append({
-            "path": c.path,
-            "total_transit_hrs": c.total_transit_hrs,
-            "total_cost": c.total_cost,
-            "total_distance_km": c.total_distance_km,
-            "hop_count": c.hop_count,
-            "composite_score": c.composite_score,
-            "risk_score": c.risk_score,
-            "legs": c.legs,
-        })
-
     return {
         "status": "booked",
-        "shipment": new_shipment,
+        "shipment": new_shipment.__dict__,
         "route_analytics": {
             "total_transit_hrs": best.total_transit_hrs,
             "total_cost": best.total_cost,
@@ -659,8 +695,54 @@ async def book_shipment(payload: BookingRequest):
             "risk_score": best.risk_score,
             "legs": best.legs,
         },
-        "alternatives": alternatives,
     }
+
+
+# ── Admin Panel Endpoints ─────────────────────────────────────────
+
+class ManualRerouteRequest(BaseModel):
+    shipment_id: str
+    new_route: list[str]
+    reason: str
+    user_id: str = "admin"
+
+@app.post("/api/admin/shipments/reroute")
+async def manual_reroute(payload: ManualRerouteRequest, db = Depends(get_async_db)):
+    """Manually override a shipment's route."""
+    shipment = await db.shipments.find_one({"id": payload.shipment_id})
+    if not shipment:
+        raise HTTPException(status_code=404, detail="Shipment not found")
+
+    # Log the decision
+    log_entry = {
+        "shipment_id": payload.shipment_id,
+        "action_type": "MANUAL_REROUTE",
+        "reasoning": payload.reason,
+        "performed_by": payload.user_id,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+    await db.decision_logs.insert_one(log_entry)
+
+    # Apply reroute
+    await db.shipments.update_one(
+        {"id": payload.shipment_id},
+        {"$set": {"planned_route": payload.new_route}}
+    )
+    
+    # Refresh memory graph
+    scg.refresh_from_db()
+    
+    log.info("MANUAL REROUTE: %s by %s. Reason: %s", payload.shipment_id, payload.user_id, payload.reason)
+    return {"status": "success", "new_route": payload.new_route}
+
+
+@app.get("/api/admin/logs")
+async def get_decision_logs(db = Depends(get_async_db)):
+    """Return all decision logs for the admin panel."""
+    logs = await db.decision_logs.find({}).sort("timestamp", -1).to_list(length=None)
+    for l in logs:
+        l.pop("_id", None)
+    return {"logs": logs}
 
 
 # ── WebSocket endpoint ────────────────────────────────────────────
