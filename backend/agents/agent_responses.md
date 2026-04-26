@@ -294,3 +294,142 @@ Identified 17 shipment(s) on collision course with N05 (S001, S008, S014... (+14
 [10:50:45]
 <Monitor>
 17 shipment(s) already evaluated — standing by (4 rerouted, 11 on optimal path, 2 blocked).
+
+
+
+
+
+NEW
+
+[11:03:35]
+<Scout>
+Verified CRITICAL disruption at Mumbai Textile Factory (+14.0h delay). Escalating to Mapper.
+[11:03:35]
+<Scout>
+Verified CRITICAL disruption at Singapore Port (+18.0h delay). Escalating to Mapper.
+[11:03:35]
+<Mapper>
+Identified 5 shipment(s) on collision course with N03 (S018, S053, S056... (+2 more)). Escalating to Optimizer.
+[11:03:35]
+<Mapper>
+Identified 18 shipment(s) on collision course with N05 (S001, S008, S014... (+15 more)). Escalating to Optimizer.
+[11:03:35]
+<Optimizer>
+Rerouted S001 (Priority: high). New path: 3 hops (Dijkstra fallback).
+[11:03:35]
+<Optimizer>
+Rerouted S014 (Priority: medium). New path: 4 hops (Dijkstra fallback).
+[11:03:35]
+<Optimizer>
+Rerouted S037 (Priority: high). New path: 3 hops (Dijkstra fallback).
+[11:03:35]
+<Optimizer>
+S056, S061, S063, S008, S020, S021, S027, S034, S038, S064, S101, S018, S053, S050 — routes remain optimal despite disruption.
+[11:03:35]
+<Optimizer>
+⚠ BLOCKED: S015, S044 — no viable route to destination.
+[11:03:35]
+<Communicator>
+[REROUTED] S001 (Priority: HIGH) — Disruption at N05: High winds (120 km/h). Avoiding est. +18h delay. New path: N05 → N23 → N14.
+[11:03:35]
+<Communicator>
+[REROUTED] S014 (Priority: MEDIUM) — Disruption at N05: High winds (120 km/h). Avoiding est. +18h delay. New path: N05 → N23 → N14 → N18.
+[11:03:35]
+<Communicator>
+[REROUTED] S037 (Priority: HIGH) — Disruption at N05: High winds (120 km/h). Avoiding est. +18h delay. New path: N05 → N23 → N14.
+[11:03:35]
+<Reroute Log>
+Active reroutes (3): S001 (N05 → N23 → N14); S014 (N05 → N23 → N14 → N18); S037 (N05 → N23 → N14)
+[11:03:35]
+<Reroute Log>
+⚠ BLOCKED (2): S015, S044 — no viable route to destination. Manual intervention may be required.
+
+refresh
+[11:03:55]
+<Scout>
+Verified CRITICAL disruption at Mumbai Textile Factory (+14.0h delay). Escalating to Mapper.
+[11:03:55]
+<Scout>
+Verified CRITICAL disruption at Singapore Port (+18.0h delay). Escalating to Mapper.
+[11:03:55]
+<Mapper>
+Identified 5 shipment(s) on collision course with N03 (S018, S053, S056... (+2 more)). Escalating to Optimizer.
+[11:03:55]
+<Mapper>
+Identified 18 shipment(s) on collision course with N05 (S001, S008, S014... (+15 more)). Escalating to Optimizer.
+[11:03:55]
+<Monitor>
+19 shipment(s) already evaluated — standing by (3 rerouted, 14 on optimal path, 2 blocked).
+[11:03:55]
+<Reroute Log>
+Active reroutes (3): S001 (N05 → N23 → N14); S014 (N05 → N23 → N14 → N18); S037 (N05 → N23 → N14)
+[11:03:55]
+<Reroute Log>
+⚠ BLOCKED (2): S015, S044 — no viable route to destination. Manual intervention may be required.
+
+
+2
+
+[11:08:38]
+<Scout>
+Verified CRITICAL disruption at Mumbai Textile Factory (+14.0h delay). Escalating to Mapper.
+[11:08:38]
+<Scout>
+Verified CRITICAL disruption at Los Angeles Port (+18.0h delay). Escalating to Mapper.
+[11:08:38]
+<Mapper>
+Identified 6 shipment(s) on collision course with N03 (S018, S053, S056... (+3 more)). Escalating to Optimizer.
+[11:08:38]
+<Mapper>
+Identified 18 shipment(s) on collision course with N08 (S002, S005, S010... (+15 more)). Escalating to Optimizer.
+[11:08:38]
+<Optimizer>
+Rerouted S002 (Priority: high). New path: 3 hops (Dijkstra fallback).
+[11:08:38]
+<Optimizer>
+Rerouted S010 (Priority: medium). New path: 5 hops (Dijkstra fallback).
+[11:08:38]
+<Optimizer>
+Rerouted S029 (Priority: critical). New path: 3 hops (Dijkstra fallback).
+[11:08:38]
+<Optimizer>
+Rerouted S043 (Priority: high). New path: 4 hops (Dijkstra fallback).
+[11:08:38]
+<Optimizer>
+S056, S061, S063, S101, S013, S025, S038, S048, S051, S060, S018, S053, S005, S035, S039, S050 — routes remain optimal despite disruption.
+[11:08:38]
+<Communicator>
+[REROUTED] S002 (Priority: HIGH) — Disruption at N08: High winds (120 km/h). Avoiding est. +18h delay. New path: N04 → N22 → N12.
+[11:08:38]
+<Communicator>
+[REROUTED] S010 (Priority: MEDIUM) — Disruption at N08: High winds (120 km/h). Avoiding est. +18h delay. New path: N01 → N21 → N22 → N12 → N15.
+[11:08:38]
+<Communicator>
+[REROUTED] S029 (Priority: CRITICAL) — Disruption at N08: High winds (120 km/h). Avoiding est. +18h delay. New path: N04 → N22 → N12.
+[11:08:38]
+<Communicator>
+[REROUTED] S043 (Priority: HIGH) — Disruption at N08: High winds (120 km/h). Avoiding est. +18h delay. New path: N02 → N24 → N08 → N15.
+[11:08:38]
+<Reroute Log>
+Active reroutes (4): S002 (N04 → N22 → N12); S010 (N01 → N21 → N22 → N12 → N15); S029 (N04 → N22 → N12); S043 (N02 → N24 → N08 → N15)
+
+after refresh 
+
+[11:08:48]
+<Scout>
+Verified CRITICAL disruption at Mumbai Textile Factory (+14.0h delay). Escalating to Mapper.
+[11:08:48]
+<Scout>
+Verified CRITICAL disruption at Los Angeles Port (+18.0h delay). Escalating to Mapper.
+[11:08:48]
+<Mapper>
+Identified 6 shipment(s) on collision course with N03 (S018, S053, S056... (+3 more)). Escalating to Optimizer.
+[11:08:48]
+<Mapper>
+Identified 15 shipment(s) on collision course with N08 (S005, S013, S018... (+12 more)). Escalating to Optimizer.
+[11:08:48]
+<Monitor>
+17 shipment(s) already evaluated — standing by (1 rerouted, 16 on optimal path).
+[11:08:48]
+<Reroute Log>
+Active reroutes (4): S002 (N04 → N22 → N12); S010 (N01 → N21 → N22 → N12 → N15); S029 (N04 → N22 → N12); S043 (N02 → N24 → N08 → N15)

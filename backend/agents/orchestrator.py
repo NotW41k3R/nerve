@@ -177,6 +177,38 @@ class AgentOrchestrator:
                             "timestamp": datetime.now(timezone.utc).isoformat(),
                         })
 
+        # ── Persistent reroute history log ────────────────────────
+        # Always show active reroutes so they survive refresh cycles
+        ts = datetime.now(timezone.utc).isoformat()
+        active_rerouted = [
+            sid for sid, info in self.processed_shipments.items()
+            if info["result"] == "rerouted"
+        ]
+        if active_rerouted:
+            # Build route summaries
+            reroute_details = []
+            for sid in active_rerouted:
+                route = self.processed_shipments[sid].get("route", [])
+                path_str = " → ".join(route) if route else "unknown"
+                reroute_details.append(f"{sid} ({path_str})")
+            global_logs.append({
+                "agent": "Reroute Log",
+                "action": f"Active reroutes ({len(active_rerouted)}): {'; '.join(reroute_details)}",
+                "timestamp": ts,
+            })
+
+        # ── Persistent blocked shipments log ──────────────────────
+        active_blocked = [
+            sid for sid, info in self.processed_shipments.items()
+            if info["result"] == "blocked"
+        ]
+        if active_blocked:
+            global_logs.append({
+                "agent": "Reroute Log",
+                "action": f"⚠ BLOCKED ({len(active_blocked)}): {', '.join(active_blocked)} — no viable route to destination. Manual intervention may be required.",
+                "timestamp": ts,
+            })
+
         return global_logs, reroutes
 
     def _fallback_process(

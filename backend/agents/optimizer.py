@@ -137,6 +137,10 @@ class OptimizerAgent:
         logs: list[dict] = []
         reroutes: dict[str, list[str]] = {}
 
+        # Collect IDs for consolidated summary logs
+        optimal_ids: list[str] = []
+        blocked_ids: list[str] = []
+
         # Counters for the summary log of skipped shipments
         skipped_rerouted = 0
         skipped_optimal = 0
@@ -184,10 +188,7 @@ class OptimizerAgent:
 
                 if not best_paths:
                     processed_shipments[s_id] = {"result": "blocked", "route": None}
-                    logs.append({
-                        "agent": "Optimizer",
-                        "action": f"No viable alternate routes exist for {s_id}.",
-                    })
+                    blocked_ids.append(s_id)
                     continue
 
                 best_route = best_paths[0]
@@ -220,22 +221,28 @@ class OptimizerAgent:
                     })
                 else:
                     processed_shipments[s_id] = {"result": "optimal", "route": None}
-                    logs.append({
-                        "agent": "Optimizer",
-                        "action": f"Checked {s_id}. Current route remains optimal despite disruption.",
-                    })
+                    optimal_ids.append(s_id)
 
             except nx.NetworkXNoPath:
                 processed_shipments[s_id] = {"result": "blocked", "route": None}
-                logs.append({
-                    "agent": "Optimizer",
-                    "action": f"CRITICAL: {s_id} is completely blocked from reaching destination.",
-                })
+                blocked_ids.append(s_id)
             except Exception as e:
                 logs.append({
                     "agent": "Optimizer",
                     "action": f"Error calculating route for {s_id}: {e}",
                 })
+
+        # ── Consolidated summary logs ──
+        if optimal_ids:
+            logs.append({
+                "agent": "Optimizer",
+                "action": f"{', '.join(optimal_ids)} — routes remain optimal despite disruption.",
+            })
+        if blocked_ids:
+            logs.append({
+                "agent": "Optimizer",
+                "action": f"⚠ BLOCKED: {', '.join(blocked_ids)} — no viable route to destination.",
+            })
 
         # ── Summary log for skipped (already-evaluated) shipments ──
         skipped_total = skipped_rerouted + skipped_optimal + skipped_blocked
@@ -290,6 +297,10 @@ class OptimizerAgent:
         logs: list[dict] = []
         reroutes: dict[str, list[str]] = {}
         optimizer_reasoning: dict[str, str] = {}
+
+        # Collect IDs for consolidated summary logs
+        optimal_ids: list[str] = []
+        blocked_ids: list[str] = []
 
         # Counters for skipped
         skipped_rerouted = 0
@@ -364,10 +375,7 @@ class OptimizerAgent:
 
                 if not candidates:
                     processed_shipments[s_id] = {"result": "blocked", "route": None}
-                    logs.append({
-                        "agent": "Optimizer",
-                        "action": f"No viable alternate routes exist for {s_id}.",
-                    })
+                    blocked_ids.append(s_id)
                     continue
 
                 # Check if best candidate differs from current route
@@ -381,10 +389,7 @@ class OptimizerAgent:
                 # If only one candidate and it matches, route is optimal
                 if len(candidates) == 1 and candidates[0]["path"] == orig_remaining:
                     processed_shipments[s_id] = {"result": "optimal", "route": None}
-                    logs.append({
-                        "agent": "Optimizer",
-                        "action": f"Checked {s_id}. Current route remains optimal despite disruption.",
-                    })
+                    optimal_ids.append(s_id)
                     continue
 
                 llm_decisions_needed.append({
@@ -397,10 +402,7 @@ class OptimizerAgent:
 
             except nx.NetworkXNoPath:
                 processed_shipments[s_id] = {"result": "blocked", "route": None}
-                logs.append({
-                    "agent": "Optimizer",
-                    "action": f"CRITICAL: {s_id} is completely blocked from reaching destination.",
-                })
+                blocked_ids.append(s_id)
             except Exception as e:
                 logs.append({
                     "agent": "Optimizer",
@@ -511,10 +513,7 @@ Select the best route. Respond with ONLY valid JSON:
                         })
                     else:
                         processed_shipments[s_id] = {"result": "optimal", "route": None}
-                        logs.append({
-                            "agent": "Optimizer",
-                            "action": f"[AI] {s_id}: Current route confirmed optimal. {reasoning}",
-                        })
+                        optimal_ids.append(s_id)
 
                     log.info("Optimizer LLM selected route %d/%d for %s",
                              selected_idx + 1, len(candidates), s_id)
@@ -535,10 +534,19 @@ Select the best route. Respond with ONLY valid JSON:
                         })
                     else:
                         processed_shipments[s_id] = {"result": "optimal", "route": None}
-                        logs.append({
-                            "agent": "Optimizer",
-                            "action": f"Checked {s_id}. Current route remains optimal.",
-                        })
+                        optimal_ids.append(s_id)
+
+        # ── Consolidated summary logs ──
+        if optimal_ids:
+            logs.append({
+                "agent": "Optimizer",
+                "action": f"{', '.join(optimal_ids)} — routes remain optimal despite disruption.",
+            })
+        if blocked_ids:
+            logs.append({
+                "agent": "Optimizer",
+                "action": f"⚠ BLOCKED: {', '.join(blocked_ids)} — no viable route to destination.",
+            })
 
         # ── Summary log for skipped shipments ──
         skipped_total = skipped_rerouted + skipped_optimal + skipped_blocked
