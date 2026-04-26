@@ -15,7 +15,14 @@ import logging
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
+
+from dotenv import load_dotenv
+
+# Load environment variables from backend/.env
+_env_path = Path(__file__).resolve().parent / ".env"
+load_dotenv(_env_path)
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -490,15 +497,24 @@ async def clear_disruptions():
 @app.get("/api/agents/health")
 async def get_agent_health():
     """Check the health status of the multi-agent orchestrator."""
+    from backend.agents.llm_config import is_llm_available, MODEL_ID
+
+    llm_status = "online" if is_llm_available() else "offline (heuristic fallback)"
     return {
         "status": "healthy",
         "orchestrator": "online",
+        "llm": {
+            "model": MODEL_ID,
+            "status": llm_status,
+            "provider": "groq",
+        },
         "agents": {
-            "scout": "ready",
-            "mapper": "ready",
-            "optimizer": "ready",
-            "communicator": "ready"
-        }
+            "scout": "ready (LLM-powered)" if is_llm_available() else "ready (heuristic)",
+            "mapper": "ready (LLM-powered)" if is_llm_available() else "ready (heuristic)",
+            "optimizer": "ready (LLM-powered)" if is_llm_available() else "ready (heuristic)",
+            "communicator": "ready (LLM-powered)" if is_llm_available() else "ready (heuristic)",
+        },
+        "pipeline": "LangGraph StateGraph",
     }
 
 
