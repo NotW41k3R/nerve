@@ -265,6 +265,14 @@ async def scan_loop() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Check MongoDB connectivity for logging
+    from backend.database import sync_client
+    try:
+        sync_client.admin.command('ping')
+        log.info("Successfully connected to MongoDB.")
+    except Exception:
+        log.warning("!!! MongoDB NOT detected at MONGO_URL. Using local JSON fallback for all operations. !!!")
+
     task = asyncio.create_task(scan_loop())
     log.info(
         "Nerve server ready — ws://localhost:%d/ws  |  "
@@ -301,63 +309,54 @@ app.add_middleware(
 # ── REST endpoints ────────────────────────────────────────────────
 
 @app.get("/")
-async def root(db = Depends(get_async_db)):
-    nodes_count = await db.nodes.count_documents({})
-    routes_count = await db.routes.count_documents({})
-    shipments_count = await db.shipments.count_documents({})
+async def root():
     return {
         "service": "Nerve — Supply Chain Monitor",
         "status": "running",
         "network": {
-            "nodes": nodes_count,
-            "edges": routes_count,
-            "shipments": shipments_count,
+            "nodes": scg.graph.number_of_nodes(),
+            "edges": scg.graph.number_of_edges(),
+            "shipments": len(scg.shipments),
         },
     }
 
 
 @app.get("/api/network")
-async def get_network(db = Depends(get_async_db)):
+async def get_network():
     """Return full node + edge data for the frontend map."""
-    nodes = await db.nodes.find({}).to_list(length=None)
-    edges = await db.routes.find({}).to_list(length=None)
-    
-    # Map to frontend format
+    # Map to frontend format from scg memory
     node_list = []
-    for n in nodes:
+    for nid, n in scg.graph.nodes(data=True):
         node_list.append({
-            "id": n["id"],
-            "name": n["name"],
-            "type": n["type"],
-            "location": {"lat": n["lat"], "lng": n["lng"]},
-            "capacity": n["capacity"],
-            "current_load": n["current_load"],
-            "status": n["status"],
-            "risk_level": n["risk_level"]
+            "id": nid,
+            "name": n.get("name"),
+            "type": n.get("type"),
+            "location": n.get("location"),
+            "capacity": n.get("capacity"),
+            "current_load": n.get("current_load"),
+            "status": n.get("status"),
+            "risk_level": n.get("risk_level")
         })
         
     edge_list = []
-    for r in edges:
+    for u, v, r in scg.graph.edges(data=True):
         edge_list.append({
-            "from": r["from_node"],
-            "to": r["to_node"],
-            "id": r["id"],
-            "transport_mode": r["transport_mode"],
-            "distance_km": r["distance_km"],
-            "base_transit_time_hrs": r["base_transit_time_hrs"],
-            "cost_per_unit": r["cost_per_unit"],
-            "risk_factor": r["risk_factor"]
+            "from": u,
+            "to": v,
+            "id": r.get("id"),
+            "transport_mode": r.get("transport_mode"),
+            "distance_km": r.get("distance_km"),
+            "base_transit_time_hrs": r.get("base_transit_time_hrs"),
+            "cost_per_unit": r.get("cost_per_unit"),
+            "risk_factor": r.get("risk_factor")
         })
         
     return {"nodes": node_list, "edges": edge_list}
 
 
 @app.get("/api/shipments")
-async def get_shipments(db = Depends(get_async_db)):
-    shipments = await db.shipments.find({}).to_list(length=None)
-    for s in shipments:
-        s.pop("_id", None)
-    return {"shipments": shipments}
+async def get_shipments():
+    return {"shipments": scg.shipments}
 
 
 @app.get("/api/shipments/{shipment_id}")
@@ -668,14 +667,26 @@ async def book_shipment(payload: BookingRequest):
         "planned_route": best.path,
         "route_taken": [payload.origin],
         "departure_time": now.isoformat(),
-        "estimated_arrival": est_arrival.isoformat()
+        "estimated_arrival": est_arrival.isoformat(),
+        "disruptions": []
     }
 
-    await db.shipments.insert_one(new_shipment)
+    try:
+        await db.shipments.insert_one(new_shipment)
+        log.info("Shipment %s persisted to MongoDB.", shipment_id)
+    except Exception as e:
+        log.warning("Failed to persist shipment %s to MongoDB: %s. It will exist in memory only.", shipment_id, e)
+    
     new_shipment.pop("_id", None)
     
-    # Update memory graph for immediate agent use
+    # Update memory graph
+    # If DB is down, refresh_from_db will fallback to JSON (wiping memory)
+    # So we must manually ensure the new shipment is in scg.shipments if we want it to stay
     scg.refresh_from_db()
+    
+    # Check if it's in scg.shipments after refresh (it won't be if DB was down)
+    if not any(s["id"] == shipment_id for s in scg.shipments):
+        scg.shipments.append(new_shipment)
     
     log.info(
         "BOOKED shipment %s: %s → %s (%d hops, %.0fh, $%.0f)",
@@ -683,9 +694,22 @@ async def book_shipment(payload: BookingRequest):
         best.hop_count, best.total_transit_hrs, best.total_cost,
     )
 
+    alternatives = []
+    for c in candidates[1:]:
+        alternatives.append({
+            "path": c.path,
+            "total_transit_hrs": c.total_transit_hrs,
+            "total_cost": c.total_cost,
+            "total_distance_km": c.total_distance_km,
+            "hop_count": c.hop_count,
+            "composite_score": c.composite_score,
+            "risk_score": c.risk_score,
+            "legs": c.legs,
+        })
+
     return {
         "status": "booked",
-        "shipment": new_shipment.__dict__,
+        "shipment": new_shipment,
         "route_analytics": {
             "total_transit_hrs": best.total_transit_hrs,
             "total_cost": best.total_cost,
@@ -695,6 +719,7 @@ async def book_shipment(payload: BookingRequest):
             "risk_score": best.risk_score,
             "legs": best.legs,
         },
+        "alternatives": alternatives,
     }
 
 
@@ -724,13 +749,23 @@ async def manual_reroute(payload: ManualRerouteRequest, db = Depends(get_async_d
     await db.decision_logs.insert_one(log_entry)
 
     # Apply reroute
-    await db.shipments.update_one(
-        {"id": payload.shipment_id},
-        {"$set": {"planned_route": payload.new_route}}
-    )
-    
+    try:
+        await db.shipments.update_one(
+            {"id": payload.shipment_id},
+            {"$set": {"planned_route": payload.new_route}}
+        )
+        log.info("MANUAL REROUTE persisted to MongoDB: %s", payload.shipment_id)
+    except Exception as e:
+        log.warning("Failed to persist manual reroute for %s to MongoDB: %s", payload.shipment_id, e)
+
     # Refresh memory graph
     scg.refresh_from_db()
+    
+    # Manual override in memory if DB was down
+    for s in scg.shipments:
+        if s["id"] == payload.shipment_id:
+            s["planned_route"] = payload.new_route
+            break
     
     log.info("MANUAL REROUTE: %s by %s. Reason: %s", payload.shipment_id, payload.user_id, payload.reason)
     return {"status": "success", "new_route": payload.new_route}

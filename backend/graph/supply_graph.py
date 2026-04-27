@@ -69,7 +69,9 @@ class SupplyChainGraph:
                 s.pop("_id", None) # Remove ObjectId for JSON serialization
                 self.shipments.append(s)
         except Exception as e:
-            print(f"Error refreshing from MongoDB: {e}")
+            print(f"Error refreshing from MongoDB: {e}. Falling back to local mock_data.json.")
+            self.data_path = Path(__file__).resolve().parent.parent / "mock_data.json"
+            self._load_from_json()
 
     def _load_from_json(self) -> None:
         """Fallback: Read JSON and populate the graph."""
