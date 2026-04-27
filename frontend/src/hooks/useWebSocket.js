@@ -6,7 +6,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-const WS_URL = 'ws://127.0.0.1:8000/ws';
+const WS_URL = import.meta.env.VITE_WS_URL || 'wss://nerve-u178.onrender.com/ws';
 const RECONNECT_DELAY_MS = 3000;
 
 export default function useWebSocket() {
