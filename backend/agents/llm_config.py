@@ -18,7 +18,8 @@ log = logging.getLogger("nerve.llm")
 
 # ── Load .env from the backend directory ────────────────────────
 _env_path = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(_env_path)
+if _env_path.exists():
+    load_dotenv(_env_path)
 
 # ── Singleton LLM instance ──────────────────────────────────────
 _llm_instance = None
@@ -39,9 +40,7 @@ def get_llm():
 
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
-        log.warning("GROQ_API_KEY not found in environment. LLM agents disabled.")
-        _llm_available = False
-        return None
+        raise ValueError("CRITICAL: GROQ_API_KEY not found in environment. LLM agents cannot start.")
 
     try:
         from langchain_groq import ChatGroq

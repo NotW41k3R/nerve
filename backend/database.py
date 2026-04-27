@@ -2,7 +2,9 @@ import os
 import motor.motor_asyncio
 from pymongo import MongoClient
 
-MONGO_URL = os.getenv("MONGO_URL", "mongodb://localhost:27017")
+MONGO_URL = os.getenv("MONGO_URL")
+if not MONGO_URL:
+    raise ValueError("CRITICAL: MONGO_URL not found in environment. Database connection cannot start.")
 DB_NAME = os.getenv("DB_NAME", "nerve_db")
 
 # Async client for FastAPI

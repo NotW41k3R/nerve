@@ -22,7 +22,8 @@ from dotenv import load_dotenv
 
 # Load environment variables from backend/.env
 _env_path = Path(__file__).resolve().parent / ".env"
-load_dotenv(_env_path)
+if _env_path.exists():
+    load_dotenv(_env_path)
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -54,7 +55,8 @@ log = logging.getLogger("nerve")
 # ── config ────────────────────────────────────────────────────────
 SCAN_INTERVAL_SECONDS = 60
 HOST = "0.0.0.0"
-PORT = 8000
+import os
+PORT = int(os.environ.get("PORT", 8000))
 
 # ── shared state ──────────────────────────────────────────────────
 scg = SupplyChainGraph()

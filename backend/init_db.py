@@ -2,10 +2,12 @@ import json
 import os
 from pathlib import Path
 from datetime import datetime
-
 from dotenv import load_dotenv
+
+# Load environment variables
 _env_path = Path(__file__).resolve().parent / ".env"
-load_dotenv(_env_path)
+if _env_path.exists():
+    load_dotenv(_env_path)
 
 from backend.database import get_sync_db
 
