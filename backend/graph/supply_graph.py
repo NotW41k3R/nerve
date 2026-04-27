@@ -40,7 +40,7 @@ class SupplyChainGraph:
 
             for n in nodes:
                 self.graph.add_node(
-                    n["id"],
+                    n["_id"],
                     name=n["name"],
                     type=n["type"],
                     location={"lat": n["lat"], "lng": n["lng"]},
@@ -55,7 +55,7 @@ class SupplyChainGraph:
                 self.graph.add_edge(
                     r["from_node"],
                     r["to_node"],
-                    id=r["id"],
+                    id=r["_id"],
                     transport_mode=r["transport_mode"],
                     distance_km=r["distance_km"],
                     base_transit_time_hrs=r["base_transit_time_hrs"],
@@ -66,7 +66,8 @@ class SupplyChainGraph:
 
             self.shipments = []
             for s in shipments:
-                s.pop("_id", None) # Remove ObjectId for JSON serialization
+                if "_id" in s:
+                    s["id"] = s.pop("_id") # rename _id back to id for memory/frontend
                 self.shipments.append(s)
         except Exception as e:
             print(f"Error refreshing from MongoDB: {e}. Falling back to local mock_data.json.")

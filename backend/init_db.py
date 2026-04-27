@@ -1,6 +1,12 @@
 import json
 import os
 from pathlib import Path
+from datetime import datetime
+
+from dotenv import load_dotenv
+_env_path = Path(__file__).resolve().parent / ".env"
+load_dotenv(_env_path)
+
 from backend.database import get_sync_db
 
 def migrate_data():
@@ -16,13 +22,18 @@ def migrate_data():
     with open(data_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
+    def parse_dt(dt_str):
+        if not dt_str:
+            return None
+        return datetime.fromisoformat(dt_str.replace("Z", "+00:00"))
+
     # 1. Migrate Nodes
     print("Migrating nodes...")
     db.nodes.delete_many({}) # Clear for clean migration
     nodes_to_insert = []
     for n in data["nodes"]:
         nodes_to_insert.append({
-            "id": n["id"],
+            "_id": n["id"],
             "name": n["name"],
             "type": n["type"],
             "lat": n["location"]["lat"],
@@ -41,7 +52,7 @@ def migrate_data():
     routes_to_insert = []
     for r in data["routes"]:
         routes_to_insert.append({
-            "id": r["id"],
+            "_id": r["id"],
             "from_node": r["from_node"],
             "to_node": r["to_node"],
             "transport_mode": r["transport_mode"],
@@ -59,7 +70,7 @@ def migrate_data():
     shipments_to_insert = []
     for s in data["shipments"]:
         shipments_to_insert.append({
-            "id": s["id"],
+            "_id": s["id"],
             "origin": s["origin"],
             "destination": s["destination"],
             "current_node": s["current_node"],
@@ -69,8 +80,9 @@ def migrate_data():
             "weight_kg": s["weight_kg"],
             "planned_route": s["planned_route"],
             "route_taken": s["route_taken"],
-            "estimated_arrival": s["estimated_arrival"],
-            "departure_time": s.get("departure_time")
+            "estimated_arrival": parse_dt(s.get("estimated_arrival")),
+            "departure_time": parse_dt(s.get("departure_time")),
+            "disruptions": s.get("disruptions", [])
         })
     if shipments_to_insert:
         db.shipments.insert_many(shipments_to_insert)
@@ -78,14 +90,21 @@ def migrate_data():
     # 4. Create a default admin user
     print("Creating admin user...")
     db.users.update_one(
-        {"username": "admin"},
+        {"_id": "admin"},
         {"$set": {
-            "username": "admin",
-            "password_hash": "admin123",
-            "role": "ADMIN"
+            "_id": "admin",
+            "password_hash": "admin123", # In production, use bcrypt hash
+            "role": "ADMIN",
+            "created_at": datetime.utcnow()
         }},
         upsert=True
     )
+
+    # 5. Create Indexes
+    print("Creating indexes...")
+    db.users.create_index("username", unique=True)
+    db.routes.create_index("from_node")
+    db.routes.create_index("to_node")
 
     print("MongoDB Migration complete.")
 

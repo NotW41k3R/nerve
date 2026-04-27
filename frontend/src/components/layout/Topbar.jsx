@@ -50,6 +50,19 @@ export default function Topbar() {
         >
           + Book Shipment
         </button>
+
+        <button 
+          onClick={async () => {
+             const { simulateDisruption } = await import('../../services/api');
+             // Simulate a severe typhoon at Shanghai Port (N04)
+             await simulateDisruption({ node_id: 'N04', parameter: 'wind_speed_kmh', value: 140 });
+             alert('🌪️ Simulated Category 4 Typhoon at Shanghai Port (N04). Wait for next scan or trigger it manually.');
+          }}
+          className="badge red" 
+          style={{ padding: '0.5rem 1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--danger)', cursor: 'pointer', background: 'rgba(239, 71, 111, 0.15)', color: 'var(--danger)' }}
+        >
+          🌪️ Simulate Disruption
+        </button>
         
         <button 
           onClick={async () => {

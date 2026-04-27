@@ -152,115 +152,6 @@ async def broadcast(message: str) -> None:
     clients.difference_update(disconnected)
 
 
-# ── background scanner ────────────────────────────────────────────
-
-import time
-
-last_weather_fetch = 0
-WEATHER_FETCH_INTERVAL = 300  # 5 minutes
-_weather_fetching = False
-
-
-async def _background_weather_fetch() -> None:
-    """Fetch weather in a background thread without blocking the scan loop."""
-    global last_weather_fetch, _weather_fetching
-    _weather_fetching = True
-    try:
-        loop = asyncio.get_running_loop()
-        await loop.run_in_executor(None, weather_feed.fetch_all, 0.15)
-        last_weather_fetch = time.time()
-        log.info("Weather fetch complete for %d nodes", len(weather_feed.results))
-    except Exception:
-        log.exception("Weather fetch failed")
-    finally:
-        _weather_fetching = False
-
-
-async def scan_loop() -> None:
-    """
-    Every SCAN_INTERVAL_SECONDS:
-      1. Kick off weather fetch in background (non-blocking, rate-limited to 5 mins)
-      2. Run anomaly detection with whatever weather data is available
-      3. Push results to all connected clients
-    """
-    log.info("Scanner started  (interval=%ds)", SCAN_INTERVAL_SECONDS)
-    while True:
-        try:
-            # 0. Always refresh from DB at the start of scan
-            scg.refresh_from_db()
-
-            current_time = time.time()
-            if (current_time - last_weather_fetch >= WEATHER_FETCH_INTERVAL
-                    and not _weather_fetching):
-                # Fire-and-forget: don't block the scan loop
-                asyncio.create_task(_background_weather_fetch())
-
-            # apply simulated weather overrides non-destructively
-            import copy
-            eval_results = weather_feed.results.copy()
-            for nid, overrides in weather_overrides.items():
-                if nid in eval_results:
-                    nw_copy = copy.copy(eval_results[nid])
-                    for param, val in overrides.items():
-                        if hasattr(nw_copy, param):
-                            setattr(nw_copy, param, val)
-                    eval_results[nid] = nw_copy
-
-            alerts = detector.evaluate(eval_results)
-
-            # Compute dynamic analytics
-            risk_scores = compute_node_risk_scores(scg, alerts)
-            cascade_debt = calculate_cascade_debt(scg, risk_scores)
-            network_health = compute_network_health(scg, risk_scores, alerts)
-
-            # Run agents with full context
-            agent_logs, _ = agent_orchestrator.process_anomalies(
-                alerts, scg,
-                risk_scores=risk_scores,
-                cascade_debt=cascade_debt,
-            )
-
-            # terminal logging
-            if alerts:
-                log.warning(
-                    "DISRUPTIONS DETECTED: %d alert(s) | Health: %d/100",
-                    len(alerts), network_health,
-                )
-                for a in alerts:
-                    log.warning(
-                        "  [%s] %s (%s) — est delay +%dh | %s",
-                        a.severity.value,
-                        a.node_id,
-                        a.node_name,
-                        a.estimated_delay_hrs,
-                        "; ".join(a.reasons),
-                    )
-            else:
-                log.info("Scan complete — no disruptions | Health: %d/100", network_health)
-
-            if agent_logs:
-                for alog in agent_logs:
-                    log.info("  [%s] %s", alog["agent"].upper(), alog["action"])
-
-            # push to browsers
-            if clients:
-                msg = build_payload(
-                    alerts, agent_logs,
-                    risk_scores=risk_scores,
-                    cascade_debt=cascade_debt,
-                    network_health=network_health,
-                )
-                await broadcast(msg)
-                log.info("Pushed to %d client(s)", len(clients))
-            else:
-                log.info("No clients connected, skipping broadcast")
-
-        except Exception:
-            log.exception("Error in scan loop")
-
-        await asyncio.sleep(SCAN_INTERVAL_SECONDS)
-
-
 # ── lifespan (start/stop background task) ─────────────────────────
 
 @asynccontextmanager
@@ -273,7 +164,6 @@ async def lifespan(app: FastAPI):
     except Exception:
         log.warning("!!! MongoDB NOT detected at MONGO_URL. Using local JSON fallback for all operations. !!!")
 
-    task = asyncio.create_task(scan_loop())
     log.info(
         "Nerve server ready — ws://localhost:%d/ws  |  "
         "Network: %d nodes, %d edges, %d shipments",
@@ -283,11 +173,6 @@ async def lifespan(app: FastAPI):
         len(scg.shipments),
     )
     yield
-    task.cancel()
-    try:
-        await task
-    except asyncio.CancelledError:
-        pass
 
 
 # ── FastAPI app ───────────────────────────────────────────────────
@@ -304,6 +189,87 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ── manual scan endpoint (serverless compatible) ──────────────────
+
+import time
+
+last_weather_fetch = 0
+
+@app.post("/api/scan")
+async def trigger_scan():
+    """
+    Manually trigger a scan cycle.
+    1. Fetches weather if > 5 mins since last fetch (blocking in serverless)
+    2. Runs anomaly detection
+    3. Pushes results to all connected clients
+    """
+    global last_weather_fetch
+    log.info("Manual scan triggered")
+    try:
+        scg.refresh_from_db()
+        current_time = time.time()
+        
+        if current_time - last_weather_fetch >= 300:
+            weather_feed.fetch_all(0.15)
+            last_weather_fetch = time.time()
+            log.info("Weather fetch complete for %d nodes", len(weather_feed.results))
+
+        # apply simulated weather overrides non-destructively
+        import copy
+        eval_results = weather_feed.results.copy()
+        for nid, overrides in weather_overrides.items():
+            if nid in eval_results:
+                nw_copy = copy.copy(eval_results[nid])
+                for param, val in overrides.items():
+                    if hasattr(nw_copy, param):
+                        setattr(nw_copy, param, val)
+                eval_results[nid] = nw_copy
+
+        alerts = detector.evaluate(eval_results)
+
+        # Compute dynamic analytics
+        risk_scores = compute_node_risk_scores(scg, alerts)
+        cascade_debt = calculate_cascade_debt(scg, risk_scores)
+        network_health = compute_network_health(scg, risk_scores, alerts)
+
+        # Run agents with full context
+        agent_logs, _ = agent_orchestrator.process_anomalies(
+            alerts, scg,
+            risk_scores=risk_scores,
+            cascade_debt=cascade_debt,
+        )
+
+        # terminal logging
+        if alerts:
+            log.warning(
+                "DISRUPTIONS DETECTED: %d alert(s) | Health: %d/100",
+                len(alerts), network_health,
+            )
+        else:
+            log.info("Scan complete — no disruptions | Health: %d/100", network_health)
+
+        if agent_logs:
+            for alog in agent_logs:
+                log.info("  [%s] %s", alog["agent"].upper(), alog["action"])
+
+        # push to browsers
+        if clients:
+            msg = build_payload(
+                alerts, agent_logs,
+                risk_scores=risk_scores,
+                cascade_debt=cascade_debt,
+                network_health=network_health,
+            )
+            await broadcast(msg)
+            log.info("Pushed to %d client(s)", len(clients))
+            
+        return {"status": "success", "alerts_count": len(alerts), "network_health": network_health}
+    except Exception as e:
+        log.exception("Error in manual scan")
+        from fastapi import HTTPException
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 
 # ── REST endpoints ────────────────────────────────────────────────
@@ -656,7 +622,8 @@ async def book_shipment(payload: BookingRequest):
 
     db = get_async_db() # Fixed: removed await
     new_shipment = {
-        "id": shipment_id,
+        "_id": shipment_id,
+        "id": shipment_id, # for frontend compatibility
         "origin": payload.origin,
         "destination": payload.destination,
         "current_node": payload.origin,
@@ -734,7 +701,7 @@ class ManualRerouteRequest(BaseModel):
 @app.post("/api/admin/shipments/reroute")
 async def manual_reroute(payload: ManualRerouteRequest, db = Depends(get_async_db)):
     """Manually override a shipment's route."""
-    shipment = await db.shipments.find_one({"id": payload.shipment_id})
+    shipment = await db.shipments.find_one({"_id": payload.shipment_id})
     if not shipment:
         raise HTTPException(status_code=404, detail="Shipment not found")
 
@@ -751,7 +718,7 @@ async def manual_reroute(payload: ManualRerouteRequest, db = Depends(get_async_d
     # Apply reroute
     try:
         await db.shipments.update_one(
-            {"id": payload.shipment_id},
+            {"_id": payload.shipment_id},
             {"$set": {"planned_route": payload.new_route}}
         )
         log.info("MANUAL REROUTE persisted to MongoDB: %s", payload.shipment_id)
@@ -793,13 +760,15 @@ async def websocket_endpoint(ws: WebSocket):
         msg = build_payload(detector.alerts)
         await ws.send_text(msg)
     except Exception:
-        pass
+        clients.discard(ws)
+        log.info("Client disconnected  (%d remaining)", len(clients))
+        return
 
     try:
         # keep the connection alive; listen for pings / messages
         while True:
             _ = await ws.receive_text()
-    except WebSocketDisconnect:
+    except (WebSocketDisconnect, RuntimeError):
         pass
     finally:
         clients.discard(ws)
