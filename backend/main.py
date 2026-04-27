@@ -25,7 +25,7 @@ _env_path = Path(__file__).resolve().parent / ".env"
 if _env_path.exists():
     load_dotenv(_env_path)
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -305,11 +305,10 @@ async def trigger_scan():
 
 # ── REST endpoints ────────────────────────────────────────────────
 
-@app.get("/ping")
-async def ping():
+@app.api_route("/ping", methods=["GET", "HEAD"])
+async def ping(request: Request):
     log.info("Ping received")
     return {"status": "alive"}
-
 
 @app.get("/")
 async def root():
