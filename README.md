@@ -8,16 +8,16 @@ This system provides a real-time, digital twin of a global supply chain network.
 
 At a high level, the system operates as a fully functional end-to-end loop:
 
-1. **Continuous Simulation Loop:** The backend fetches weather conditions across all global nodes every 10 seconds.
-2. **Disruptions & Anomaly Detection:** The system parses weather data against safety thresholds. You can also manually inject extreme weather (like 150km/h winds) via the frontend **Disruption Generator**, which the backend successfully flags as a Critical Anomaly.
-3. **Multi-Agent Resolution:** When an anomaly is flagged, the Multi-Agent Orchestrator automatically kicks in. It:
+1. **Continuous Simulation Loop:** The backend runs an autonomous background loop, fetching weather conditions across all global nodes and running AI evaluations every **60 seconds**.
+2. **Disruptions & Anomaly Detection:** The system parses weather data against safety thresholds. You can manually inject extreme weather (like Category 4 Typhoons) via the frontend **Simulate Disruption Modal** in the Topbar.
+3. **LLM-Powered Multi-Agent Resolution:** When an anomaly is flagged, the **Groq LLM-powered Multi-Agent Orchestrator** automatically kicks in. It:
    - **Scouts** the disruption to verify severity.
    - **Maps** impacted shipments heading toward the disrupted node.
    - **Optimizes** alternative routes using an advanced cost function considering distance, risk scores, and cascade debt.
-   - **Communicates** and executes the reroutes—all streaming live to the **Agent Log Terminal** at the bottom of the map.
-   - **Communicates** and executes the reroutes—all streaming live to the **Agent Log Terminal** at the bottom of the map.
-4. **Shipment Booking Engine:** A dedicated UI allows users to book new shipments by selecting an origin, destination, and cargo type. The `RoutePlanner` agent dynamically calculates the optimal path from scratch, taking into account live weather, cascading debt, and risk factors, before committing the new shipment to the active network.
-5. **Data Visualization:** The React/Leaflet dashboard successfully renders the network structure, displays dynamic "Health" and "Cascade Debt" analytics, and allows you to search for specific shipments (e.g., "S001") to track their exact path on the globe.
+   - **Communicates** and executes the reroutes—all streaming live to the **Agent Log Terminal** and pushing to connected browsers via WebSockets.
+4. **Shipment Booking Engine:** A dedicated UI allows users to book new shipments by selecting an origin, destination, and cargo type. The `RoutePlanner` agent dynamically calculates the optimal path from scratch.
+5. **MongoDB Atlas Persistence:** The network graph, nodes, edges, and shipments are fully persisted in a cloud MongoDB database, moving beyond static JSON files.
+6. **Data Visualization:** The React/Leaflet dashboard renders the network structure, displays dynamic "Health" and "Cascade Debt" analytics, and allows you to search for specific shipments to track their exact path on the globe.
 
 ---
 
@@ -43,7 +43,7 @@ To make collaboration smooth and avoid Git conflicts, the project is divided int
 
 ### 2. Backend Architecture & Real-Time Communication
 
-* **Your Role:** Orchestrating the data pipe. You maintain the core simulation loop that ticks every 10 seconds. You handle incoming WebSocket connections, ensuring that the payload is broadcasted securely and without lag to the frontend.
+* **Your Role:** Orchestrating the data pipe. You maintain the core simulation loop that ticks every 60 seconds. You handle incoming WebSocket connections, ensuring that the payload is broadcasted securely and without lag to the frontend.
 - **Your Files:**
   - `backend/main.py`: The single most important file for the server. It instantiates the FastAPI app, manages the `scan_loop()` background task, hosts the `/ws` WebSocket endpoint, and exposes the REST APIs (`/api/network`, `/api/shipments`, `/api/disruption/simulate`).
 
@@ -87,7 +87,7 @@ Run the backend server:
 
 *(If on Linux/Mac: `source venv/bin/activate && python -m backend.main`)*
 
-You will see logs indicating the server is running on `http://0.0.0.0:8000` and the 10-second background scanner has started.
+You will see logs indicating the server is running on `http://0.0.0.0:8000` and the 60-second background scanner has started.
 
 ### 2. Start the Frontend (Vite + React)
 
@@ -112,26 +112,26 @@ npm run dev
 ### 3. View the Dashboard
 
 Open your web browser and navigate to `http://localhost:5173/`.
-You should see the dark-themed map loading the nodes and routes. Within 10 seconds, the first WebSocket push will occur, agent logs will begin reporting, and any detected weather anomalies will appear in the right-hand Disruption Alerts panel.
+You should see the dark-themed map loading the nodes and routes. Within 60 seconds, the first WebSocket push will occur, agent logs will begin reporting, and any detected weather anomalies will appear in the right-hand Disruption Alerts panel. You can also click "Run Scan" in the Topbar to force an immediate evaluation.
 
 ## System Capabilities & Working Features
 
 At a high level, the current system is a fully functional end-to-end loop!
 
-1. **Non-Blocking Simulation:** The backend continuously simulates weather conditions across 24 global nodes. Open-Meteo fetches are run as fire-and-forget background tasks so the 10-second analytic scan loop never stalls.
-2. **Disruptions:** You can manually inject extreme weather via the frontend UI, which the backend successfully flags as Anomalies. The overrides apply instantly and clear instantly.
-3. **Multi-Agent Resolution:** When an anomaly is flagged, the Multi-Agent Orchestrator automatically kicks in. It scouts the disruption, maps impacted shipments, optimizes alternative routes, and communicates the reroutes. A caching layer ensures the Optimizer only calculates routes when the physical disruption landscape changes, preventing redundant processing.
-4. **Shipment Booking Engine:** You can book new shipments via the frontend dashboard. The backend `RoutePlanner` dynamically calculates the optimal path from scratch, taking into account current global weather, port congestion, and risk scores.
-5. **Data Visualization:** The map and dashboard successfully render the network structure and calculate real-time analytical metrics like "Cascade Debt".
-6. **Deep Shipment Tracking:** Looking up a shipment (e.g., "S055") provides access to a dedicated Detail Page. This page features a focused map highlighting current/future routes and explicitly marks avoided nodes in red. It also provides an ETA breakdown, risk assessment, and a persistent chronological history of every AI-driven reroute applied to that cargo.
+1. **Non-Blocking Simulation:** The backend continuously simulates weather conditions across 24 global nodes. Open-Meteo fetches are run as fire-and-forget background tasks so the 60-second analytic scan loop never stalls.
+2. **MongoDB Database:** State is persisted in MongoDB Atlas, meaning shipments and routing decisions survive server restarts.
+3. **Disruptions UI:** You can manually inject extreme weather via the frontend "Simulate Disruption" modal, which the backend flags as Anomalies. The overrides apply instantly and can be cleared with the "Clear All" button.
+4. **Groq LLM Multi-Agent Resolution:** When an anomaly is flagged, the LLM-powered Multi-Agent Orchestrator kicks in. It scouts the disruption, maps impacted shipments, optimizes alternative routes, and communicates the reroutes. 
+5. **Shipment Booking Engine:** You can book new shipments via the frontend dashboard. The backend dynamically calculates the optimal path from scratch.
+6. **Data Visualization & Analytics:** The map and dashboard render real-time analytical metrics like Network Health and Cascade Debt.
+7. **Deep Shipment Tracking:** Clicking into a shipment provides a dedicated Detail Page featuring a focused map, ETA breakdown, risk assessment, and a persistent chronological history of every AI-driven reroute.
 
 ---
 
 ## Current Limitations & Missing Features
 
 1. **No Real-time Shipments on Global Map:** The main global map currently displays the static network infrastructure. There are no moving icons or visual indicators for the shipments currently in transit between nodes until you click into a specific shipment's detail page.
-2. **Database Persistence:** Currently, all agent logs, reroute histories, and shipment progressions are held in-memory in the FastAPI application state. Restarting the backend server resets all shipments back to the origin state defined in `mock_data.json`.
-3. **Primitive Agents:** The current multi-agent system (Scout, Mapper, Optimizer, Communicator) relies on hardcoded heuristics and algorithms (like Dijkstra's). To achieve true autonomous decision-making and dynamic problem solving, these need to be upgraded to Large Language Model (LLM) based agents.
+2. **Horizontal Scaling of State:** Global state features like `weather_overrides` and active WebSocket `clients` are held in memory. If deployed to a horizontally scaling environment (e.g., Google Cloud Run with >1 instance), this state will fracture.
 
 ---
 
@@ -139,20 +139,17 @@ At a high level, the current system is a fully functional end-to-end loop!
 
 To elevate Nerve from a prototype to a production-grade enterprise platform, the following features are prioritized for future development:
 
-1. **LLM-Powered Autonomous Agents**
-   - **Concept:** Upgrade the heuristics-based agents to true LLMs (via LangChain or CrewAI). This enables contextual awareness (e.g., reading news feeds about port strikes) and provides human-readable justifications for complex reroute decisions.
-
-2. **Live Map Animation & Interpolation**
+1. **Live Map Animation & Interpolation**
    - **Concept:** Calculate real-time shipment coordinates using `departure_time` and `transit_hrs`. The frontend will use linear interpolation to display moving vehicle icons (🚢/🚛) along the map polylines, providing a true "live" feel to the supply chain flow.
 
-3. **Persistent Database Architecture**
-   - **Concept:** Migrate from in-memory state and JSON files to **PostgreSQL + PostGIS** for spatial queries (e.g., "Find shipments within 500km of this storm") and **Redis** for high-speed simulation caching.
+2. **Redis & Pub/Sub for Scaling**
+   - **Concept:** Migrate the in-memory WebSocket connections to a Redis Pub/Sub model to allow the backend to scale horizontally across multiple instances without losing client state.
 
-4. **Financial & Carbon Impact Analytics**
+3. **Financial & Carbon Impact Analytics**
    - **Concept:** Utilize edge `cost_per_unit` data to calculate the financial impact of agent decisions (e.g., "Rerouting saved 4 days but incurred a $45,000 penalty"). Implement carbon footprint tracking based on transport modes (Air vs. Sea).
 
-5. **Predictive Risk Horizons (Time-Series ML)**
+4. **Predictive Risk Horizons (Time-Series ML)**
    - **Concept:** Transition from reacting to *current* weather to predicting *future* weather. A forecasting ML model will allow the agents to pre-emptively reroute a ship before it even leaves the port if a storm is predicted along its path 3 days out.
 
-6. **Interactive Network Graph Editing**
+5. **Interactive Network Graph Editing**
    - **Concept:** Provide a UI for admins to click and drop new "Pop-up Warehouses" onto the map, draw edges to ports, and have the backend dynamically hot-reload the `NetworkX` graph without dropping the simulation.

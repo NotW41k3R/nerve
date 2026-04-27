@@ -57,6 +57,14 @@ export const clearDisruptions = async () => {
   return response.json();
 };
 
+export const triggerScan = async () => {
+  const response = await fetch(`${API_BASE}/scan`, {
+    method: 'POST',
+  });
+  if (!response.ok) throw new Error('Scan failed');
+  return response.json();
+};
+
 // ── Admin Panel Endpoints ──
 
 export const fetchDecisionLogs = async () => {

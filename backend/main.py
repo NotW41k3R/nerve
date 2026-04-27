@@ -52,7 +52,7 @@ logging.basicConfig(
 log = logging.getLogger("nerve")
 
 # ── config ────────────────────────────────────────────────────────
-SCAN_INTERVAL_SECONDS = 10
+SCAN_INTERVAL_SECONDS = 60
 HOST = "0.0.0.0"
 PORT = 8000
 
@@ -172,7 +172,13 @@ async def lifespan(app: FastAPI):
         scg.graph.number_of_edges(),
         len(scg.shipments),
     )
-    yield
+    
+    # Start the autonomous scan loop
+    scan_task = asyncio.create_task(scan_loop())
+    try:
+        yield
+    finally:
+        scan_task.cancel()
 
 
 # ── FastAPI app ───────────────────────────────────────────────────
@@ -196,16 +202,14 @@ import time
 
 last_weather_fetch = 0
 
-@app.post("/api/scan")
-async def trigger_scan():
+async def run_scan_cycle():
     """
-    Manually trigger a scan cycle.
-    1. Fetches weather if > 5 mins since last fetch (blocking in serverless)
+    Core business logic for a single scan cycle:
+    1. Fetches weather if > 5 mins since last fetch
     2. Runs anomaly detection
     3. Pushes results to all connected clients
     """
     global last_weather_fetch
-    log.info("Manual scan triggered")
     try:
         scg.refresh_from_db()
         current_time = time.time()
@@ -266,7 +270,32 @@ async def trigger_scan():
             
         return {"status": "success", "alerts_count": len(alerts), "network_health": network_health}
     except Exception as e:
-        log.exception("Error in manual scan")
+        log.exception("Error in scan cycle")
+        raise e
+
+async def scan_loop():
+    """
+    Autonomous background loop that runs indefinitely.
+    Scans every SCAN_INTERVAL_SECONDS.
+    """
+    while True:
+        try:
+            await run_scan_cycle()
+        except asyncio.CancelledError:
+            break
+        except Exception as e:
+            log.error(f"Scan loop error: {e}")
+        await asyncio.sleep(SCAN_INTERVAL_SECONDS)
+
+@app.post("/api/scan")
+async def trigger_scan():
+    """
+    Manually trigger a scan cycle.
+    """
+    log.info("Manual scan triggered")
+    try:
+        return await run_scan_cycle()
+    except Exception as e:
         from fastapi import HTTPException
         raise HTTPException(status_code=500, detail=str(e))
 
