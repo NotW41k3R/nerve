@@ -8,7 +8,6 @@ Run:
 """
 
 from __future__ import annotations
-print("=== FILE IMPORT STARTED ===")
 
 import asyncio
 import json
@@ -305,6 +304,12 @@ async def trigger_scan():
 
 
 # ── REST endpoints ────────────────────────────────────────────────
+
+@app.get("/ping")
+async def ping():
+    log.info("Ping received")
+    return {"status": "alive"}
+
 
 @app.get("/")
 async def root():
