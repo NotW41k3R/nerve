@@ -648,15 +648,27 @@ async def book_shipment(payload: BookingRequest):
 
     best = candidates[0]
 
-    # ── Create shipment in DB ──
+    db = get_async_db()
+    
+    # ── Ensure ID is properly incremented based on DB ──
+    try:
+        cursor = db.shipments.find({}, {"_id": 1})
+        docs = await cursor.to_list(length=10000)
+        max_id = _next_shipment_id
+        for doc in docs:
+            sid = doc.get("_id", "")
+            if sid.startswith("S") and sid[1:].isdigit():
+                max_id = max(max_id, int(sid[1:]))
+        _next_shipment_id = max_id
+    except Exception as e:
+        log.warning("Failed to verify latest shipment ID from DB: %s", e)
+        
     _next_shipment_id += 1
     shipment_id = f"S{_next_shipment_id:03d}"
+    
     now = datetime.now(timezone.utc)
-
     from datetime import timedelta
     est_arrival = now + timedelta(hours=best.total_transit_hrs)
-
-    db = get_async_db() # Fixed: removed await
     new_shipment = {
         "_id": shipment_id,
         "id": shipment_id, # for frontend compatibility
