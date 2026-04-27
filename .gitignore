@@ -208,4 +208,4 @@ __marimo__/
 
 # Node
 node_modules/
-content/node_modules/
+frontend/node_modules/
