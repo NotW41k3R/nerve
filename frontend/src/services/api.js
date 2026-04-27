@@ -3,7 +3,7 @@
  * Centralized service for REST API calls to the backend.
  */
 
-const API_BASE = 'http://localhost:8000/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'https://nerve-u178.onrender.com/api';
 
 export const fetchNetwork = async () => {
   const response = await fetch(`${API_BASE}/network`);
